@@ -1,0 +1,2392 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SSC Pulse — Minimalist SSC Examination & Career Platform</title>
+
+  <!-- Typography: Inter, Manrope, and Noto Sans Devanagari -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Firebase v13.5.0 ES Module Setup with Graceful Local Fallback -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc
+    } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBZuYimhK1Q_OsJ4CkOq7Yt9C0KZElZd8I",
+      authDomain: "ssc-999f6.firebaseapp.com",
+      projectId: "ssc-999f6",
+      storageBucket: "ssc-999f6.firebasestorage.app",
+      messagingSenderId: "657854612437",
+      appId: "1:657854612437:web:09811ab92b7f459113f35c",
+      measurementId: "G-8FVG3C9PZX"
+    };
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      let analytics = null;
+      try { analytics = getAnalytics(app); } catch (_) {}
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+
+      window.__FB = {
+        ready: true,
+        app,
+        analytics,
+        auth,
+        db,
+        createUserWithEmailAndPassword,
+        signInWithEmailAndPassword,
+        signOut,
+        onAuthStateChanged,
+        doc,
+        setDoc,
+        getDoc
+      };
+    } catch (err) {
+      window.__FB = { ready: false };
+    }
+    window.dispatchEvent(new CustomEvent("fb-init-done"));
+  </script>
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS — APPLE-INSPIRED LIGHT & DARK THEMES
+       ========================================================================== */
+    :root {
+      --bg: #F5F6F8;
+      --surface: #FFFFFF;
+      --subtle: #F0F2F5;
+      --hover: #F7F8FA;
+      --text: #17191D;
+      --text-2: #777E89;
+      --text-3: #9AA1AE;
+      --accent: #356AE6;
+      --accent-hover: #2757CC;
+      --accent-soft: rgba(53, 106, 230, 0.09);
+      --accent-border: rgba(53, 106, 230, 0.24);
+      --border: #E8EAF0;
+      --border-strong: #D5D9E2;
+      --success: #21966B;
+      --success-soft: rgba(33, 150, 107, 0.10);
+      --warning: #D99A36;
+      --warning-soft: rgba(217, 154, 54, 0.12);
+      --danger: #DC5555;
+      --danger-soft: rgba(220, 85, 85, 0.10);
+
+      --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.04);
+      --shadow-sm: 0 2px 6px rgba(16, 24, 40, 0.05);
+      --shadow-md: 0 10px 26px -6px rgba(16, 24, 40, 0.08), 0 2px 6px -2px rgba(16, 24, 40, 0.04);
+      --shadow-lg: 0 24px 48px -12px rgba(16, 24, 40, 0.16), 0 6px 16px -4px rgba(16, 24, 40, 0.06);
+
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+      --font-display: "Manrope", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+      --font-hi: "Noto Sans Devanagari", "Inter", sans-serif;
+
+      --r-sm: 10px;
+      --r-md: 12px;
+      --r-lg: 20px;
+      --r-xl: 24px;
+      --r-pill: 9999px;
+
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --topbar-h: 64px;
+      --mobile-bar-h: 64px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0E1014;
+      --surface: #161920;
+      --subtle: #1D212B;
+      --hover: #1E232E;
+      --text: #F2F4F8;
+      --text-2: #8E95A3;
+      --text-3: #636B7B;
+      --accent: #4D82FF;
+      --accent-hover: #6493FF;
+      --accent-soft: rgba(77, 130, 255, 0.14);
+      --accent-border: rgba(77, 130, 255, 0.32);
+      --border: #232732;
+      --border-strong: #323847;
+      --success: #2EB380;
+      --success-soft: rgba(46, 179, 128, 0.14);
+      --warning: #E5A946;
+      --warning-soft: rgba(229, 169, 70, 0.15);
+      --danger: #E86A6A;
+      --danger-soft: rgba(232, 106, 106, 0.14);
+
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-sm: 0 3px 8px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 28px -6px rgba(0, 0, 0, 0.5);
+      --shadow-lg: 0 24px 52px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE
+       ========================================================================== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background-color 180ms var(--ease), color 180ms var(--ease);
+    }
+    h1, h2, h3, h4 { font-family: var(--font-display); margin: 0; letter-spacing: -0.025em; font-weight: 700; }
+    p { margin: 0; }
+    button, input, select { font-family: inherit; color: inherit; }
+    button { border: none; background: none; padding: 0; cursor: pointer; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .lang-hi { font-family: var(--font-hi); line-height: 1.65; }
+    .hidden { display: none !important; }
+
+    /* ==========================================================================
+       3. CORE COMPONENTS
+       ========================================================================== */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-xs);
+      transition: border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease);
+    }
+    .card-hover:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-1px);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 42px;
+      padding: 0 18px;
+      border-radius: var(--r-md);
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: all 160ms var(--ease);
+      white-space: nowrap;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 1px 3px rgba(53, 106, 230, 0.25); }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); box-shadow: 0 4px 12px rgba(53, 106, 230, 0.28); }
+    .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); box-shadow: var(--shadow-xs); }
+    .btn-secondary:hover:not(:disabled) { background: var(--subtle); border-color: var(--border-strong); }
+    .btn-ghost { background: transparent; color: var(--text-2); }
+    .btn-ghost:hover:not(:disabled) { background: var(--subtle); color: var(--text); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { height: 34px; padding: 0 13px; font-size: 12.5px; border-radius: var(--r-sm); }
+    .btn-lg { height: 46px; padding: 0 22px; font-size: 14.5px; }
+    .btn-full { width: 100%; }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.65s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--r-pill);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .pill-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .pill-neutral { background: var(--subtle); color: var(--text-2); }
+    .pill-accent { background: var(--accent-soft); color: var(--accent); }
+    .pill-success { background: var(--success-soft); color: var(--success); }
+    .pill-warning { background: var(--warning-soft); color: var(--warning); }
+    .pill-danger { background: var(--danger-soft); color: var(--danger); }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field-label { font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input, .select {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: var(--r-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease);
+    }
+    .input:focus, .select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .input-eye {
+      position: absolute;
+      right: 10px;
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      color: var(--text-2);
+      border-radius: 8px;
+    }
+    .input-eye:hover { background: var(--subtle); color: var(--text); }
+    .field-err { font-size: 12px; color: var(--danger); min-height: 16px; }
+
+    /* Segmented Control */
+    .segmented {
+      position: relative;
+      display: inline-flex;
+      background: var(--subtle);
+      padding: 4px;
+      border-radius: var(--r-md);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .segmented-slider {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      background: var(--surface);
+      border-radius: 9px;
+      box-shadow: var(--shadow-xs);
+      transition: transform 220ms var(--ease), width 220ms var(--ease);
+      pointer-events: none;
+    }
+    .segmented-btn {
+      position: relative;
+      z-index: 1;
+      padding: 7px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-2);
+      border-radius: 9px;
+      transition: color 160ms var(--ease);
+      white-space: nowrap;
+    }
+    .segmented-btn.active { color: var(--text); }
+
+    /* Toggle Switch */
+    .switch {
+      width: 40px;
+      height: 23px;
+      border-radius: var(--r-pill);
+      background: var(--border-strong);
+      position: relative;
+      transition: background-color 180ms var(--ease);
+      flex-shrink: 0;
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: var(--shadow-xs);
+      transition: transform 180ms var(--ease);
+    }
+    .switch.on { background: var(--accent); }
+    .switch.on::after { transform: translateX(17px); }
+
+    .view-in { animation: viewFade 240ms var(--ease) both; }
+    @keyframes viewFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ==========================================================================
+       4. AUTH & ONBOARDING SCREENS
+       ========================================================================== */
+    .center-screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      padding: 32px 28px;
+      border-radius: var(--r-xl);
+      box-shadow: var(--shadow-md);
+    }
+    .onboard-card {
+      width: 100%;
+      max-width: 600px;
+      padding: 32px 28px;
+      border-radius: var(--r-xl);
+      box-shadow: var(--shadow-md);
+    }
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--text);
+      color: var(--surface);
+      display: grid;
+      place-items: center;
+    }
+
+    .choice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .choice-grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .choice-card {
+      padding: 13px 14px;
+      border-radius: var(--r-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      text-align: left;
+      transition: all 160ms var(--ease);
+    }
+    .choice-card:hover { border-color: var(--border-strong); background: var(--hover); }
+    .choice-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      padding: 7px 13px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-2);
+      transition: all 150ms var(--ease);
+    }
+    .chip:hover { border-color: var(--border-strong); color: var(--text); }
+    .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* ==========================================================================
+       5. MAIN APP SHELL (SLIM TOPBAR + 3-TAB MOBILE BAR)
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--topbar-h);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--r-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-2);
+      display: grid;
+      place-items: center;
+      transition: all 150ms var(--ease);
+    }
+    .icon-btn:hover { background: var(--subtle); color: var(--text); }
+    .avatar-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 38px;
+      padding: 0 12px 0 5px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 150ms var(--ease);
+    }
+    .avatar-chip:hover { background: var(--subtle); border-color: var(--border-strong); }
+    .avatar-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+    }
+
+    .mobile-bar {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--mobile-bar-h);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      z-index: 45;
+      padding: 4px 12px env(safe-area-inset-bottom);
+      justify-content: space-around;
+      align-items: center;
+    }
+    .mobile-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-2);
+      padding: 6px 16px;
+      border-radius: 12px;
+    }
+    .mobile-tab.active { color: var(--accent); }
+    .mobile-tab svg { width: 20px; height: 20px; }
+
+    /* ==========================================================================
+       6. DASHBOARD, EXAMS & POST EXPLORER LAYOUTS
+       ========================================================================== */
+    .hero-countdown {
+      padding: 28px;
+      border-radius: var(--r-xl);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 22px 0;
+    }
+    .cd-box {
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 12px;
+      text-align: center;
+    }
+    .cd-num {
+      font-family: var(--font-display);
+      font-size: clamp(26px, 4.5vw, 42px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+    .cd-lbl {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-2);
+      margin-top: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--subtle);
+      border-radius: var(--r-pill);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: var(--r-pill);
+      transition: width 500ms var(--ease);
+    }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+
+    /* Workload meter bars */
+    .wl-meter { display: inline-flex; gap: 3px; align-items: center; }
+    .wl-bar { width: 12px; height: 5px; border-radius: 3px; background: var(--border-strong); }
+    .wl-bar.on-low { background: var(--success); }
+    .wl-bar.on-mod { background: var(--warning); }
+    .wl-bar.on-high { background: var(--danger); }
+
+    /* Career Ladder */
+    .ladder { display: flex; flex-direction: column; gap: 0; position: relative; padding-left: 18px; }
+    .ladder::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: var(--border-strong);
+    }
+    .ladder-step { position: relative; padding: 6px 0 12px 10px; font-size: 13.5px; }
+    .ladder-step::before {
+      content: "";
+      position: absolute;
+      left: -17px;
+      top: 11px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+    }
+    .ladder-step:last-child { padding-bottom: 0; }
+    .ladder-step:last-child::before { background: var(--accent); }
+
+    /* ==========================================================================
+       7. FULL-SCREEN CBT EXAMINATION ENGINE
+       ========================================================================== */
+    .cbt-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: var(--bg);
+      display: none;
+      flex-direction: column;
+    }
+    .cbt-overlay.open { display: flex; animation: viewFade 200ms var(--ease); }
+
+    .cbt-header {
+      height: 60px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .cbt-timer {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: var(--r-sm);
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .cbt-timer.warn { background: var(--warning-soft); border-color: var(--warning); color: var(--warning); }
+    .cbt-timer.danger { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+
+    .cbt-secbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+    .cbt-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .cbt-main {
+      background: var(--surface);
+      padding: 28px 32px;
+      overflow-y: auto;
+    }
+    .cbt-q-wrap { max-width: 760px; margin: 0 auto; }
+
+    .opt-btn {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--r-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 10px;
+      text-align: left;
+      transition: all 150ms var(--ease);
+    }
+    .opt-btn:hover { border-color: var(--border-strong); background: var(--hover); }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .opt-key {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+      background: var(--surface);
+    }
+    .opt-btn.selected .opt-key { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .cbt-palette {
+      background: var(--bg);
+      border-left: 1px solid var(--border);
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .pal-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .pal-tile {
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-weight: 600;
+      font-size: 12.5px;
+      display: grid;
+      place-items: center;
+      position: relative;
+      transition: all 140ms var(--ease);
+    }
+    .pal-tile.current { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .pal-tile.ans { background: var(--success-soft); border-color: var(--success); color: var(--success); }
+    .pal-tile.unans { background: var(--danger-soft); border-color: rgba(220,85,85,0.4); color: var(--danger); }
+    .pal-tile.rev { background: var(--warning-soft); border-color: var(--warning); color: var(--warning); }
+    .pal-tile.ans-rev { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .pal-tile.ans-rev::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--warning);
+    }
+
+    .cbt-footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       8. MODALS & TOASTS
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(14, 16, 20, 0.48);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; animation: fadeIn 160ms var(--ease); }
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 26px;
+      animation: modalPop 220ms var(--ease);
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes modalPop { from { opacity: 0; transform: scale(0.96) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+    .toast-stack {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      min-width: 240px;
+      max-width: 340px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      box-shadow: var(--shadow-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      animation: toastIn 200ms var(--ease);
+    }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: translateX(0); } }
+
+    /* ==========================================================================
+       9. RESPONSIVE
+       ========================================================================== */
+    .mobile-only { display: none !important; }
+    @media (max-width: 860px) {
+      .grid-3 { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .desktop-nav { display: none !important; }
+      .mobile-bar { display: flex; }
+      .mobile-only { display: inline-flex !important; }
+      .topbar { padding: 0 16px; }
+      .container { padding: 20px 16px calc(var(--mobile-bar-h) + 28px); }
+      .hero-countdown { padding: 20px; }
+      .countdown-grid { gap: 8px; }
+      .cd-box { padding: 14px 6px; }
+      .cbt-body { grid-template-columns: 1fr; }
+      .cbt-main { padding: 18px 16px; }
+      .cbt-palette {
+        position: fixed;
+        top: 60px;
+        right: 0;
+        bottom: 0;
+        width: 280px;
+        z-index: 95;
+        transform: translateX(100%);
+        transition: transform 200ms var(--ease);
+        box-shadow: var(--shadow-lg);
+      }
+      .cbt-palette.open { transform: translateX(0); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Root Mount Point -->
+  <div id="root"></div>
+
+  <!-- Full-Screen CBT Overlay -->
+  <div class="cbt-overlay" id="cbtOverlay" role="dialog" aria-modal="true" aria-label="Computer Based Test">
+    <div class="cbt-header">
+      <div style="min-width:0;">
+        <div id="cbtTitle" style="font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">SSC CGL Tier-I CBT</div>
+        <div id="cbtSub" class="tabular" style="font-size:11.5px;color:var(--text-2);">Roll ID: —</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button class="btn btn-secondary btn-sm" id="cbtLangBtn" title="Switch Language">EN / हिं</button>
+        <div class="cbt-timer tabular" id="cbtTimerBox">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span id="cbtTimerText">20:00</span>
+        </div>
+        <button class="btn btn-secondary btn-sm mobile-only" id="cbtPalToggle">Palette</button>
+        <button class="btn btn-primary btn-sm" id="cbtSubmitBtn">Submit</button>
+      </div>
+    </div>
+
+    <div class="cbt-secbar">
+      <div class="chip-row" id="cbtSecTabs"></div>
+      <span id="cbtSavedBadge" class="pill pill-success" style="opacity:0;transition:opacity 180ms;">Saved</span>
+    </div>
+
+    <div class="cbt-body" id="cbtBody">
+      <div class="cbt-main">
+        <div class="cbt-q-wrap" id="cbtQArea"></div>
+      </div>
+      <aside class="cbt-palette" id="cbtPalette">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:13.5px;">Question Palette</strong>
+          <button class="btn-ghost btn-sm mobile-only" onclick="document.getElementById('cbtPalette').classList.remove('open')">Close</button>
+        </div>
+        <div class="pal-grid" id="cbtPalGrid"></div>
+        <div class="card" style="padding:14px;font-size:12px;display:flex;flex-direction:column;gap:7px;">
+          <div style="display:flex;justify-content:space-between;"><span>Answered</span><strong class="tabular" id="pAns" style="color:var(--success);">0</strong></div>
+          <div style="display:flex;justify-content:space-between;"><span>Not Answered</span><strong class="tabular" id="pUnans" style="color:var(--danger);">0</strong></div>
+          <div style="display:flex;justify-content:space-between;"><span>Marked for Review</span><strong class="tabular" id="pRev" style="color:var(--warning);">0</strong></div>
+          <div style="display:flex;justify-content:space-between;"><span>Not Visited</span><strong class="tabular" id="pNotVis" style="color:var(--text-2);">20</strong></div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="cbt-footer" id="cbtFooter">
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-secondary btn-sm" id="cbtPrevBtn">Previous</button>
+        <button class="btn btn-ghost btn-sm" id="cbtClearBtn">Clear</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-secondary btn-sm" id="cbtRevNextBtn">Review & Next</button>
+        <button class="btn btn-primary btn-sm" id="cbtSaveNextBtn">Save & Next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Modal & Toast Stack -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal-box" id="modalBox"></div>
+  </div>
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================================
+       1. DATA: 8 SSC EXAMS, 25 SSC POSTS, 40 BILINGUAL SSC QUESTIONS
+       ========================================================================== */
+    const EDU_RANK = { "10th Pass": 1, "12th Pass": 2, "Graduation / Pursuing": 3, "Post Graduation": 4 };
+
+    const EXAMS = [
+      { id: "CGL", name: "SSC CGL", fullName: "Combined Graduate Level", minEdu: "Graduation / Pursuing", minAge: 18, maxAge: 32, pos: 2, neg: 0.5, mins: 20, qCount: 20, desc: "Group B & C Gazetted/Non-Gazetted posts across Ministries, CBDT, CBIC, MEA, CBI & CAG." },
+      { id: "CHSL", name: "SSC CHSL", fullName: "Combined Higher Secondary Level", minEdu: "12th Pass", minAge: 18, maxAge: 27, pos: 2, neg: 0.5, mins: 20, qCount: 20, desc: "Lower Division Clerk (LDC), Junior Secretariat Assistant (JSA) & Data Entry Operator (DEO)." },
+      { id: "MTS", name: "SSC MTS & Havaldar", fullName: "Multi-Tasking Staff & Havaldar", minEdu: "10th Pass", minAge: 18, maxAge: 27, pos: 3, neg: 1, mins: 20, qCount: 20, desc: "Central Government Group C non-ministerial posts and Havaldar in CBIC/CBN." },
+      { id: "CPO", name: "SSC CPO", fullName: "SI in Delhi Police & CAPF", minEdu: "Graduation / Pursuing", minAge: 20, maxAge: 25, pos: 1, neg: 0.25, mins: 20, qCount: 20, desc: "Sub-Inspector (Executive) in Delhi Police and Sub-Inspector (GD) in CISF, BSF, CRPF, ITBP, SSB." },
+      { id: "GD", name: "SSC GD Constable", fullName: "Constable (GD) in CAPFs & SSF", minEdu: "10th Pass", minAge: 18, maxAge: 23, pos: 2, neg: 0.25, mins: 20, qCount: 20, desc: "General Duty Constable in SSF, CISF, BSF, CRPF, ITBP, SSB & Rifleman in Assam Rifles." },
+      { id: "STENO", name: "SSC Stenographer", fullName: "Stenographer Grade 'C' & 'D'", minEdu: "12th Pass", minAge: 18, maxAge: 30, pos: 1, neg: 0.25, mins: 20, qCount: 20, desc: "Prestigious clerical & secretarial shorthand posts in Ministries, MEA & Central Departments." },
+      { id: "SEL", name: "SSC Selection Post", fullName: "Phase Selection Post Examination", minEdu: "10th Pass", minAge: 18, maxAge: 30, pos: 2, neg: 0.5, mins: 20, qCount: 20, desc: "Specialized technical & administrative vacancies across Matric, 12th & Graduate levels." },
+      { id: "JE", name: "SSC JE", fullName: "Junior Engineer (Civil / Elec / Mech)", minEdu: "Graduation / Pursuing", minAge: 18, maxAge: 32, pos: 1, neg: 0.25, mins: 20, qCount: 20, desc: "Group B Non-Gazetted engineering posts in CPWD, MES, BRO & Central Water Commission." }
+    ];
+
+    const POSTS = [
+      { id: "p1", name: "Assistant Section Officer (ASO)", dept: "Ministry of External Affairs (MEA)", examId: "CGL", group: "Group B Non-Gazetted", level: 7, basic: 44900, gp: 4600, inHandX: "₹78,000 – ₹82,500", inHandY: "₹73,000", inHandZ: "₹68,500", workload: "Low", wlScore: 1, wlb: "9.5/10", workType: "Desk", minEdu: "Graduation / Pursuing", minAge: 20, maxAge: 30, posting: "New Delhi HQ + Foreign Embassies", transfer: "Rotational foreign postings (3 yrs abroad, 3 yrs Delhi)", perks: "Foreign Allowance (₹1.5L–₹2.5L/mo abroad), Diplomatic Passport, CGHS", duties: ["Drafting diplomatic notes, parliamentary replies, and bilateral briefs.", "Managing embassy administration, visa coordination, and foreign delegations.", "High-prestige desk role with fixed 5-day work week in Delhi."], ladder: ["ASO (Level 7)", "Section Officer (Level 8/10 Gazetted)", "Under Secretary (IFS-B)", "Deputy Secretary / Director"], stages: "CGL Tier-I → Tier-II (Paper-I + DEST)" },
+      { id: "p2", name: "Assistant Section Officer (ASO)", dept: "Central Secretariat Service (CSS)", examId: "CGL", group: "Group B Non-Gazetted", level: 7, basic: 44900, gp: 4600, inHandX: "₹76,500 – ₹80,500", inHandY: "N/A (Delhi)", inHandZ: "N/A (Delhi)", workload: "Low", wlScore: 1, wlb: "9.2/10", workType: "Desk", minEdu: "Graduation / Pursuing", minAge: 20, maxAge: 30, posting: "New Delhi Only (Central Ministries)", transfer: "Lifelong Delhi posting; rotational ministry changes", perks: "5-day week, Govt quarters in Delhi, CGHS, LTC", duties: ["Policy file noting, drafting ministry orders, and budget proposals.", "Coordinating with IAS officers and Joint Secretaries.", "Zero field duty; ideal for UPSC or work-life balance."], ladder: ["ASO (Level 7)", "Section Officer (Gazetted)", "Under Secretary", "Deputy Secretary → Joint Secretary"], stages: "CGL Tier-I → Tier-II (Paper-I + DEST)" },
+      { id: "p3", name: "Income Tax Inspector (ITI)", dept: "CBDT, Ministry of Finance", examId: "CGL", group: "Group C", level: 7, basic: 44900, gp: 4600, inHandX: "₹76,500 – ₹80,000", inHandY: "₹71,500", inHandZ: "₹67,000", workload: "Moderate", wlScore: 2, wlb: "8.2/10", workType: "Field + Desk", minEdu: "Graduation / Pursuing", minAge: 18, maxAge: 30, posting: "All-India (Zone-based)", transfer: "Within allotted Commissionerate zone", perks: "High social prestige, 5-day week, CGHS, Departmental quarters", duties: ["Assessment of income tax returns and tax evasion analysis.", "Participating in search, seizure, and survey operations.", "Drafting assessment orders and coordinating with ITOs."], ladder: ["Income Tax Inspector (Level 7)", "Income Tax Officer (Group B Gazetted)", "Assistant Commissioner (IRS)", "Deputy Commissioner"], stages: "CGL Tier-I → Tier-II (Paper-I + DEST)" },
+      { id: "p4", name: "Inspector (CGST & Central Excise)", dept: "CBIC, Ministry of Finance", examId: "CGL", group: "Group B Non-Gazetted", level: 7, basic: 44900, gp: 4600, inHandX: "₹76,500 – ₹80,000", inHandY: "₹71,500", inHandZ: "₹67,000", workload: "Moderate", wlScore: 2, wlb: "8.0/10", workType: "Uniformed + Desk", minEdu: "Graduation / Pursuing", minAge: 18, maxAge: 30, posting: "All-India (Zone-based)", transfer: "Within allotted CGST Zone", perks: "3-Star Khaki Uniform, 5-day week, CGHS, Petrol allowance in field", duties: ["GST compliance verification, audit, and anti-evasion raids.", "Preventing tax fraud and inspecting manufacturing units.", "Balance of office adjudication and field inspections."], ladder: ["Inspector (Level 7)", "Superintendent (Group B Gazetted)", "Assistant Commissioner (IRS)", "Deputy Commissioner"], stages: "CGL Tier-I → Tier-II → Physical Standard Test" },
+      { id: "p5", name: "Inspector (Preventive Officer)", dept: "CBIC (Customs), Ministry of Finance", examId: "CGL", group: "Group B Non-Gazetted", level: 7, basic: 44900, gp: 4600, inHandX: "₹77,000 – ₹81,500", inHandY: "₹72,000", inHandZ: "N/A (Coastal/Airports)", workload: "Moderate", wlScore: 2, wlb: "7.8/10", workType: "Uniformed", minEdu: "Graduation / Pursuing", minAge: 18, maxAge: 30, posting: "Coastal Cities & International Airports", transfer: "Within Customs Commissionerate", perks: "Prestigious White Uniform, Airport/Port postings, Shift off-days", duties: ["Anti-smuggling operations at seaports and international airports.", "Clearing international passengers, baggage, and cargo.", "Enforcing Customs Act and narcotics prevention."], ladder: ["Preventive Officer (Level 7)", "Superintendent of Customs (Gazetted)", "Assistant Commissioner", "Deputy Commissioner"], stages: "CGL Tier-I → Tier-II → Physical Standard Test" },
+      { id: "p6", name: "Inspector (Examiner)", dept: "CBIC (Customs), Ministry of Finance", examId: "CGL", group: "Group B Non-Gazetted", level: 7, basic: 44900, gp: 4600, inHandX: "₹76,500 – ₹80,500", inHandY: "₹71,500", inHandZ: "N/A (Ports)", workload: "Moderate", wlScore: 2, wlb: "8.4/10", workType: "Field + Desk", minEdu: "Graduation / Pursuing", minAge: 18, maxAge: 30, posting: "Major Port Cities (Mumbai, Chennai, Kolkata, etc.)", transfer: "Coastal Customs Zones", perks: "Fastest Group B Gazetted promotion in CBIC, 5-day week", duties: ["Examining import/export cargo containers and assessing customs duty.", "Sampling goods for valuation and verifying trade documentation.", "High responsibility with structured office hours."], ladder: ["Examiner (Level 7)", "Appraiser (Group B Gazetted)", "Assistant Commissioner", "Deputy Commissioner"], stages: "CGL Tier-I → Tier-II → Physical Standard Test" },
+      { id: "p7", name: "Sub-Inspector (CBI)", dept: "Central Bureau of Investigation", examId: "CGL", group: "Group B Non-Gazetted", level: 7, basic: 44900, gp: 4600, inHandX: "₹84,000 – ₹89,000", inHandY: "₹79,000", inHandZ: "₹74,000", workload: "High", wlScore: 3, wlb: "6.5/10", workType: "Field + Desk", minEdu: "Graduation / Pursuing", minAge: 20, maxAge: 30, posting: "All-India (State Capitals & Metros)", transfer: "All-India transferable every 3–5 years", perks: "20% Special Security Allowance, 13 months salary, High authority", duties: ["Investigating high-profile corruption, economic offences, and special crimes.", "Conducting raids, collecting evidence, and filing charge sheets.", "Dynamic, challenging investigative career."], ladder: ["Sub-Inspector (Level 7)", "Inspector (Level 8)", "Deputy SP (Group A)", "Additional SP"], stages: "CGL Tier-I → Tier-II → Physical & Medical Standards" },
+      { id: "p8", name: "Assistant Enforcement Officer (AEO)", dept: "Directorate of Enforcement (ED)", examId: "CGL", group: "Group B Non-Gazetted", level: 7, basic: 44900, gp: 4600, inHandX: "₹84,000 – ₹88,500", inHandY: "₹78,500", inHandZ: "₹73,500", workload: "High", wlScore: 3, wlb: "6.8/10", workType: "Field + Desk", minEdu: "Graduation / Pursuing", minAge: 18, maxAge: 30, posting: "All-India Zonal Offices (Metros)", transfer: "All-India transferable", perks: "20% Special Incentive Allowance, High authority under PMLA/FEMA", duties: ["Investigating money laundering (PMLA) and foreign exchange violations (FEMA).", "Tracking financial trails, attaching illegal assets, and conducting searches.", "Coordinating with banks, FIU, and international agencies."], ladder: ["AEO (Level 7)", "Enforcement Officer (Gazetted)", "Assistant Director (Group A)", "Deputy Director"], stages: "CGL Tier-I → Tier-II → Medical Check" },
+      { id: "p9", name: "Inspector of Posts", dept: "Department of Posts", examId: "CGL", group: "Group B Non-Gazetted", level: 7, basic: 44900, gp: 4600, inHandX: "₹75,500 – ₹79,000", inHandY: "₹70,500", inHandZ: "₹66,000", workload: "Moderate", wlScore: 2, wlb: "8.0/10", workType: "Field + Desk", minEdu: "Graduation / Pursuing", minAge: 18, maxAge: 30, posting: "All-India (Sub-Divisions)", transfer: "Within Postal Circle", perks: "Independent sub-division head role, Govt accommodation", duties: ["Supervising 40–60 post offices in a postal sub-division.", "Inspecting accounts, savings schemes, and mail delivery operations.", "Recruiting and managing Gramin Dak Sevaks."], ladder: ["Inspector of Posts (Level 7)", "Assistant Superintendent", "Superintendent of Posts (Group A)", "Director Postal Services"], stages: "CGL Tier-I → Tier-II" },
+      { id: "p10", name: "Assistant Section Officer (IB)", dept: "Intelligence Bureau, MHA", examId: "CGL", group: "Group B Non-Gazetted", level: 7, basic: 44900, gp: 4600, inHandX: "₹84,000 – ₹88,000", inHandY: "₹78,500", inHandZ: "₹74,000", workload: "Moderate", wlScore: 2, wlb: "8.2/10", workType: "Desk", minEdu: "Graduation / Pursuing", minAge: 18, maxAge: 30, posting: "New Delhi HQ & State Capitals", transfer: "Mostly Delhi / Major Cities", perks: "20% Special Security Allowance, 13 months salary, CGHS", duties: ["Handling classified administrative, intelligence coordination, and HR files.", "Supporting national security operations from headquarters.", "Structured desk role with extra financial perks."], ladder: ["ASO (Level 7)", "Section Officer (Gazetted)", "Under Secretary", "Deputy Director"], stages: "CGL Tier-I → Tier-II" },
+      { id: "p11", name: "Assistant Section Officer (Railways)", dept: "Ministry of Railways (Rail Bhawan)", examId: "CGL", group: "Group B Non-Gazetted", level: 7, basic: 44900, gp: 4600, inHandX: "₹76,500 – ₹80,500", inHandY: "N/A (Delhi)", inHandZ: "N/A (Delhi)", workload: "Low", wlScore: 1, wlb: "9.3/10", workType: "Desk", minEdu: "Graduation / Pursuing", minAge: 20, maxAge: 30, posting: "New Delhi Only (Rail Bhawan)", transfer: "Lifelong New Delhi posting", perks: "Free AC-2 Tier Railway Passes for family, 5-day week, CGHS", duties: ["Drafting Railway Board policies, tenders, and parliamentary answers.", "Managing inter-zonal railway administration files.", "Relaxed, prestigious Delhi desk career."], ladder: ["ASO (Level 7)", "Section Officer (Gazetted)", "Under Secretary", "Deputy Secretary"], stages: "CGL Tier-I → Tier-II (Paper-I + DEST)" },
+      { id: "p12", name: "Divisional Accountant", dept: "CAG (Posted in State PWD/Irrigation)", examId: "CGL", group: "Group B Non-Gazetted", level: 6, basic: 35400, gp: 4200, inHandX: "₹63,500 – ₹67,500", inHandY: "₹59,500", inHandZ: "₹55,500", workload: "Low", wlScore: 1, wlb: "9.4/10", workType: "Desk", minEdu: "Graduation / Pursuing", minAge: 18, maxAge: 30, posting: "District HQs (State-wise)", transfer: "Within allotted State every 3 years", perks: "Mini-boss of Division accounts, High respect, Great work-life balance", duties: ["Auditing public works bills, contractor payments, and budgets.", "Acting as financial advisor to the Executive Engineer.", "Maintaining monthly division accounts for CAG."], ladder: ["Divisional Accountant (Level 6)", "DAO Grade-II (Level 7)", "DAO Grade-I (Level 8)", "Senior DAO (Level 9 Gazetted)"], stages: "CGL Tier-I → Tier-II" },
+      { id: "p13", name: "Sub-Inspector (NIA)", dept: "National Investigation Agency", examId: "CGL", group: "Group B Non-Gazetted", level: 6, basic: 35400, gp: 4200, inHandX: "₹69,000 – ₹73,500", inHandY: "₹65,000", inHandZ: "₹61,000", workload: "High", wlScore: 3, wlb: "6.6/10", workType: "Field + Desk", minEdu: "Graduation / Pursuing", minAge: 18, maxAge: 30, posting: "All-India NIA Branches", transfer: "All-India transferable", perks: "20% Special Security Allowance, Counter-terrorism prestige", duties: ["Investigating terror financing, cyber-terrorism, and national security cases.", "Conducting raids, interrogations, and forensic coordination.", "High-impact national security role."], ladder: ["Sub-Inspector (Level 6)", "Inspector (Level 7)", "Deputy SP (Group A)", "Additional SP"], stages: "CGL Tier-I → Tier-II → Physical & Medical" },
+      { id: "p14", name: "Junior Statistical Officer (JSO)", dept: "Ministry of Statistics (MoSPI)", examId: "CGL", group: "Group B Non-Gazetted", level: 6, basic: 35400, gp: 4200, inHandX: "₹63,000 – ₹67,000", inHandY: "₹59,000", inHandZ: "₹55,000", workload: "Low", wlScore: 1, wlb: "9.0/10", workType: "Field + Desk", minEdu: "Graduation / Pursuing", minAge: 18, maxAge: 32, posting: "All-India NSSO Offices", transfer: "Zone/State-based", perks: "Upper age limit 32 yrs, Travel allowances during surveys", duties: ["Collecting and analyzing socio-economic & industrial survey data.", "Compiling CPI, GDP, and national statistical indicators.", "Flexible field survey schedules with desk compilation."], ladder: ["JSO (Level 6)", "Senior Statistical Officer (Level 7 Gazetted)", "Assistant Director (ISS)", "Deputy Director"], stages: "CGL Tier-I → Tier-II (Paper-I + Paper-II Statistics)" },
+      { id: "p15", name: "Auditor (CAG / CGDA)", dept: "CAG / Ministry of Defence", examId: "CGL", group: "Group C", level: 5, basic: 29200, gp: 2800, inHandX: "₹53,000 – ₹56,500", inHandY: "₹49,500", inHandZ: "₹46,500", workload: "Low", wlScore: 1, wlb: "9.1/10", workType: "Desk", minEdu: "Graduation / Pursuing", minAge: 18, maxAge: 27, posting: "State Capitals & Cantonments", transfer: "Home-state posting possible; SAS exam for fast jump", perks: "5-day week, Direct promotion to Level-8 Gazetted AAO via SAS exam", duties: ["Auditing central/state government departments and defence accounts.", "Verifying vouchers, pension bills, and financial compliance.", "Ample time to clear SAS departmental exam."], ladder: ["Auditor (Level 5)", "Senior Auditor (Level 6)", "Assistant Audit Officer (Level 8 Gazetted via SAS)", "Audit Officer"], stages: "CGL Tier-I → Tier-II" },
+      { id: "p16", name: "Tax Assistant (CBDT / CBIC)", dept: "Ministry of Finance", examId: "CGL", group: "Group C", level: 4, basic: 25500, gp: 2400, inHandX: "₹46,500 – ₹49,500", inHandY: "₹43,500", inHandZ: "₹40,500", workload: "Low", wlScore: 1, wlb: "8.8/10", workType: "Desk", minEdu: "Graduation / Pursuing", minAge: 18, maxAge: 27, posting: "All-India (Zone-based)", transfer: "Within allotted Zone", perks: "5-day week, Direct departmental route to Income Tax / GST Inspector", duties: ["Data processing, return verification, and assessee record management.", "Assisting Inspectors and Officers in assessment work.", "Great entry-level gateway into Ministry of Finance."], ladder: ["Tax Assistant (Level 4)", "Senior Tax Assistant (Level 6)", "Inspector (Level 7)", "ITO / Superintendent (Gazetted)"], stages: "CGL Tier-I → Tier-II (Paper-I + DEST)" },
+      { id: "p17", name: "Sub-Inspector (Executive)", dept: "Delhi Police", examId: "CPO", group: "Group C (Uniformed)", level: 6, basic: 35400, gp: 4200, inHandX: "₹68,000 – ₹73,000", inHandY: "N/A (Delhi)", inHandZ: "N/A (Delhi)", workload: "High", wlScore: 3, wlb: "6.4/10", workType: "Uniformed", minEdu: "Graduation / Pursuing", minAge: 20, maxAge: 25, posting: "Delhi NCR Only", transfer: "Lifelong Delhi posting", perks: "13 months salary, Ration money, Uniform allowance, High public authority", duties: ["Maintaining law & order, investigating FIRs, and leading police station beats.", "Managing crime prevention, traffic, and VIP security in the capital.", "Prestigious uniformed leadership role."], ladder: ["Sub-Inspector (Level 6)", "Inspector / SHO (Level 7)", "ACP (DANIPS)", "DCP"], stages: "CPO Paper-I → PET/PST → Paper-II (English) → Medical" },
+      { id: "p18", name: "Sub-Inspector (GD) — CAPF", dept: "CISF / BSF / CRPF / ITBP / SSB", examId: "CPO", group: "Group B Non-Gazetted", level: 6, basic: 35400, gp: 4200, inHandX: "₹66,000 – ₹72,000", inHandY: "₹62,000", inHandZ: "₹58,500 + Risk Allow.", workload: "High", wlScore: 3, wlb: "6.5/10", workType: "Uniformed", minEdu: "Graduation / Pursuing", minAge: 20, maxAge: 25, posting: "All-India (Airports, Borders, PSUs)", transfer: "Rotational every 3–4 years", perks: "Ration money, Risk/Hardship allowance (up to ₹17,300), Canteen facilities", duties: ["Commanding a platoon of 30+ constables in security & border operations.", "Airport, metro, and industrial security (CISF) or border guarding (BSF/ITBP).", "Strong leadership and patriotic service."], ladder: ["Sub-Inspector (Level 6)", "Inspector (Level 7)", "Assistant Commandant (Group A)", "Deputy Commandant"], stages: "CPO Paper-I → PET/PST → Paper-II (English) → Medical" },
+      { id: "p19", name: "Data Entry Operator (DEO Grade A)", dept: "CAG / Central Ministries", examId: "CHSL", group: "Group C", level: 4, basic: 25500, gp: 2400, inHandX: "₹46,500 – ₹49,500", inHandY: "₹43,500", inHandZ: "₹40,500", workload: "Low", wlScore: 1, wlb: "9.2/10", workType: "Desk", minEdu: "12th Pass", minAge: 18, maxAge: 27, posting: "New Delhi & State Capitals", transfer: "Mostly fixed city posting", perks: "Best 12th-level central govt job, 5-day week, CGHS", duties: ["Managing digital databases, spreadsheets, and audit reports.", "Preparing statistical summaries and official ministry records.", "Clean 9:30–6:00 desk job with time for CGL/UPSC prep."], ladder: ["DEO Grade A (Level 4)", "DEO Grade B (Level 5)", "Senior DEO (Level 6)", "Assistant Accounts Officer"], stages: "CHSL Tier-I → Tier-II + Skill Test (Typing)" },
+      { id: "p20", name: "Lower Division Clerk (LDC) / JSA", dept: "Central Ministries & Departments", examId: "CHSL", group: "Group C", level: 2, basic: 19900, gp: 1900, inHandX: "₹36,500 – ₹39,500", inHandY: "₹34,000", inHandZ: "₹31,500", workload: "Low", wlScore: 1, wlb: "9.0/10", workType: "Desk", minEdu: "12th Pass", minAge: 18, maxAge: 27, posting: "All-India / New Delhi", transfer: "Depends on allotted Ministry", perks: "5-day week, Early career start after 12th, Departmental exams", duties: ["Maintaining official registers, file movement, and clerical correspondence.", "Supporting Section Officers with typing and data documentation.", "Stable entry-level central government career."], ladder: ["LDC / JSA (Level 2)", "UDC / SSA (Level 4)", "ASO (Level 7 via LDCE)", "Section Officer"], stages: "CHSL Tier-I → Tier-II + Typing Test (35 WPM)" },
+      { id: "p21", name: "Stenographer Grade 'C'", dept: "Central Ministries / MEA / CSSS", examId: "STENO", group: "Group B Non-Gazetted", level: 6, basic: 35400, gp: 4200, inHandX: "₹64,000 – ₹68,000", inHandY: "₹60,000", inHandZ: "₹56,000", workload: "Low", wlScore: 1, wlb: "9.1/10", workType: "Desk", minEdu: "12th Pass", minAge: 18, maxAge: 30, posting: "New Delhi & Major Cities", transfer: "Mostly Delhi for CSSS/MEA", perks: "No Maths in exam! Level-6 salary right after 12th, 5-day week", duties: ["Taking shorthand dictation from Senior IAS/IRS Officers & Ministers.", "Transcribing confidential briefs, speeches, and meeting minutes.", "Direct exposure to top decision-makers."], ladder: ["Personal Assistant / Steno C (Level 6)", "Private Secretary (Level 8 Gazetted)", "Principal Private Secretary (Level 11)", "Senior PPS"], stages: "Steno CBT (No Maths) → Skill Test (100 WPM Shorthand)" },
+      { id: "p22", name: "Stenographer Grade 'D'", dept: "Central Ministries & Subordinate Offices", examId: "STENO", group: "Group C", level: 4, basic: 25500, gp: 2400, inHandX: "₹46,500 – ₹49,500", inHandY: "₹43,500", inHandZ: "₹40,500", workload: "Low", wlScore: 1, wlb: "9.0/10", workType: "Desk", minEdu: "12th Pass", minAge: 18, maxAge: 27, posting: "All-India / New Delhi", transfer: "Department-specific", perks: "No Maths in exam, 5-day week, Fast LDCE promotion to Grade C", duties: ["Shorthand dictation, typing official correspondence, and scheduling.", "Assisting senior officers in daily office administration.", "High stability with predictable office hours."], ladder: ["Steno Grade D (Level 4)", "Steno Grade C / PA (Level 6)", "Private Secretary (Gazetted)", "Principal PS"], stages: "Steno CBT (No Maths) → Skill Test (80 WPM Shorthand)" },
+      { id: "p23", name: "Multi-Tasking Staff (MTS) & Havaldar", dept: "Central Ministries / CBIC & CBN", examId: "MTS", group: "Group C", level: 1, basic: 18000, gp: 1800, inHandX: "₹32,000 – ₹34,500", inHandY: "₹29,800", inHandZ: "₹27,800", workload: "Low", wlScore: 1, wlb: "8.8/10", workType: "Desk", minEdu: "10th Pass", minAge: 18, maxAge: 27, posting: "All-India (State Preference)", transfer: "Home state achievable with good score", perks: "10th-pass Central Govt job, CGHS, Pension (NPS/UPS), Departmental LDC exam", duties: ["File movement, photocopying, diary dispatch, and office support.", "Havaldar role includes uniformed security & assisting CBIC officers.", "Solid stepping stone for higher SSC exams."], ladder: ["MTS (Level 1)", "LDC (Level 2 via Dept Exam)", "UDC (Level 4)", "Assistant / Inspector"], stages: "MTS Session-I & II CBT (+ PET/PST for Havaldar)" },
+      { id: "p24", name: "Constable (GD) — SSF / CAPFs", dept: "SSF / CISF / BSF / CRPF / ITBP / SSB", examId: "GD", group: "Group C (Uniformed)", level: 3, basic: 21700, gp: 2000, inHandX: "₹38,500 – ₹42,500", inHandY: "₹36,000", inHandZ: "₹34,000 + Allowances", workload: "High", wlScore: 3, wlb: "6.8/10", workType: "Uniformed", minEdu: "10th Pass", minAge: 18, maxAge: 23, posting: "Delhi (SSF) / All-India (CAPFs)", transfer: "Rotational (Except SSF Delhi)", perks: "Ration money, Risk/Hardship allowance, Uniform & Canteen perks", duties: ["Guarding Secretariat buildings (SSF), airports/metros (CISF), or borders.", "Maintaining internal security and disaster response.", "Proud uniformed service right after 10th."], ladder: ["Constable (Level 3)", "Head Constable (Level 4)", "ASI (Level 5)", "Sub-Inspector (Level 6)"], stages: "GD CBT → PET/PST → Detailed Medical Exam" },
+      { id: "p25", name: "Junior Engineer (Civil / Elec / Mech)", dept: "CPWD / MES / BRO / CWC", examId: "JE", group: "Group B Non-Gazetted", level: 6, basic: 35400, gp: 4200, inHandX: "₹64,000 – ₹68,500", inHandY: "₹60,000", inHandZ: "₹56,000", workload: "Moderate", wlScore: 2, wlb: "8.2/10", workType: "Field + Desk", minEdu: "Graduation / Pursuing", minAge: 18, maxAge: 32, posting: "All-India (CPWD/MES Stations)", transfer: "Every 3–5 years", perks: "Group B technical authority, Govt quarters, Field allowances", duties: ["Supervising central govt building construction, roads, and electrical works.", "Preparing cost estimates, tender bills, and quality checks.", "Technical engineering leadership in public infrastructure."], ladder: ["Junior Engineer (Level 6)", "Assistant Engineer (Level 7 Gazetted)", "Executive Engineer (Group A)", "Superintending Engineer"], stages: "JE Paper-I (CBT) → Paper-II (Technical CBT)" }
+    ];
+
+    /* 40 Authentic Bilingual SSC Questions (10 per Section) */
+    const QUESTION_BANK = [
+      // Section 0: Reasoning (10)
+      { sec: 0, en: "Find the missing number in the series: 7, 15, 31, 63, 127, ?", hi: "निम्नलिखित श्रृंखला में लुप्त संख्या ज्ञात कीजिए: 7, 15, 31, 63, 127, ?", optsEn: ["251", "255", "249", "257"], optsHi: ["251", "255", "249", "257"], ans: 1, exp: "Pattern: (Previous × 2) + 1. So 127 × 2 + 1 = 255." },
+      { sec: 0, en: "If 'MADRAS' is coded as 'NBESBT', how is 'BOMBAY' coded?", hi: "यदि 'MADRAS' को 'NBESBT' लिखा जाता है, तो 'BOMBAY' को कैसे लिखा जाएगा?", optsEn: ["CPNCBZ", "CPNCBX", "CQOCBZ", "CPOCBZ"], optsHi: ["CPNCBZ", "CPNCBX", "CQOCBZ", "CPOCBZ"], ans: 0, exp: "Each letter moves +1 forward in the alphabet: B→C, O→P, M→N, B→C, A→B, Y→Z." },
+      { sec: 0, en: "Pointing to a girl, Rohan said, 'She is the daughter of my grandfather's only son.' How is the girl related to Rohan?", hi: "एक लड़की की ओर इशारा करते हुए रोहन ने कहा, 'वह मेरे दादाजी के इकलौते बेटे की बेटी है।' वह लड़की रोहन से कैसे संबंधित है?", optsEn: ["Cousin", "Sister", "Niece", "Mother"], optsHi: ["चचेरी बहन", "बहन", "भतीजी", "माता"], ans: 1, exp: "Grandfather's only son is Rohan's father; his daughter is Rohan's sister." },
+      { sec: 0, en: "Select the odd one out: Copper, Zinc, Brass, Aluminium.", hi: "दिए गए विकल्पों में से विषम चुनिए: ताँबा, जस्ता, पीतल, एल्युमिनियम।", optsEn: ["Copper", "Zinc", "Brass", "Aluminium"], optsHi: ["ताँबा", "जस्ता", "पीतल", "एल्युमिनियम"], ans: 2, exp: "Brass is an alloy (Copper + Zinc), whereas the other three are pure metals." },
+      { sec: 0, en: "Doctor : Hospital :: Lawyer : ?", hi: "डॉक्टर : अस्पताल :: वकील : ?", optsEn: ["Client", "Court", "Justice", "Law"], optsHi: ["मुवक्किल", "न्यायालय", "न्याय", "कानून"], ans: 1, exp: "A Doctor works in a Hospital; similarly, a Lawyer works in a Court." },
+      { sec: 0, en: "What is the angle between the hour hand and minute hand at 3:30?", hi: "3:30 बजे घड़ी की घंटे और मिनट की सुइयों के बीच कितने डिग्री का कोण होता है?", optsEn: ["60°", "75°", "90°", "85°"], optsHi: ["60°", "75°", "90°", "85°"], ans: 1, exp: "Formula: |30H - 5.5M| = |30(3) - 5.5(30)| = |90 - 165| = 75°." },
+      { sec: 0, en: "Complete the letter series: AZ, CX, EV, GT, ?", hi: "अक्षर श्रृंखला को पूरा कीजिए: AZ, CX, EV, GT, ?", optsEn: ["IR", "IQ", "HS", "JR"], optsHi: ["IR", "IQ", "HS", "JR"], ans: 0, exp: "First letter +2 (A,C,E,G,I) and second letter is its reverse pair (I↔R)." },
+      { sec: 0, en: "If '+' means '×', '×' means '−', then 12 + 4 × 8 = ?", hi: "यदि '+' का अर्थ '×' और '×' का अर्थ '−' है, तो 12 + 4 × 8 = ?", optsEn: ["36", "40", "44", "48"], optsHi: ["36", "40", "44", "48"], ans: 1, exp: "12 × 4 − 8 = 48 − 8 = 40." },
+      { sec: 0, en: "A person walks 5 km North, turns right and walks 12 km. How far is he from the starting point?", hi: "एक व्यक्ति 5 किमी उत्तर चलता है, फिर दाएँ मुड़कर 12 किमी चलता है। वह प्रारंभिक बिंदु से कितनी दूर है?", optsEn: ["13 km", "15 km", "17 km", "14 km"], optsHi: ["13 किमी", "15 किमी", "17 किमी", "14 किमी"], ans: 0, exp: "Pythagoras theorem: √(5² + 12²) = √(25 + 144) = √169 = 13 km." },
+      { sec: 0, en: "Select the number pair that is different: (4, 16), (6, 36), (8, 64), (9, 72).", hi: "विषम संख्या युग्म चुनिए: (4, 16), (6, 36), (8, 64), (9, 72)।", optsEn: ["(4, 16)", "(6, 36)", "(8, 64)", "(9, 72)"], optsHi: ["(4, 16)", "(6, 36)", "(8, 64)", "(9, 72)"], ans: 3, exp: "All others are (n, n²), whereas 9² = 81, not 72." },
+
+      // Section 1: General Awareness (10)
+      { sec: 1, en: "Which Article of the Indian Constitution deals with the Comptroller and Auditor General (CAG)?", hi: "भारत के संविधान का कौन सा अनुच्छेद भारत के नियंत्रक और महालेखा परीक्षक (CAG) से संबंधित है?", optsEn: ["Article 148", "Article 153", "Article 280", "Article 324"], optsHi: ["अनुच्छेद 148", "अनुच्छेद 153", "अनुच्छेद 280", "अनुच्छेद 324"], ans: 0, exp: "Article 148 provides for an independent office of the CAG of India." },
+      { sec: 1, en: "The 'Dandi March' led by Mahatma Gandhi started in which year?", hi: "महात्मा गांधी के नेतृत्व में 'दांडी मार्च' किस वर्ष प्रारंभ हुआ था?", optsEn: ["1928", "1930", "1932", "1942"], optsHi: ["1928", "1930", "1932", "1942"], ans: 1, exp: "The Salt Satyagraha (Dandi March) began on 12 March 1930 from Sabarmati Ashram." },
+      { sec: 1, en: "Which river is popularly known as 'Dakshin Ganga'?", hi: "किस नदी को 'दक्षिण गंगा' के नाम से जाना जाता है?", optsEn: ["Krishna", "Kaveri", "Godavari", "Mahanadi"], optsHi: ["कृष्णा", "कावेरी", "गोदावरी", "महानदी"], ans: 2, exp: "Godavari is the longest river in Peninsular India and is called Dakshin Ganga." },
+      { sec: 1, en: "What is the SI unit of Electric Current?", hi: "विद्युत धारा का SI मात्रक क्या है?", optsEn: ["Volt", "Ohm", "Ampere", "Watt"], optsHi: ["वोल्ट", "ओम", "एम्पियर", "वाट"], ans: 2, exp: "Ampere (A) is the SI unit of electric current." },
+      { sec: 1, en: "Who is known as the 'Father of the Indian Constitution'?", hi: "'भारतीय संविधान के जनक' के रूप में किसे जाना जाता है?", optsEn: ["Dr. Rajendra Prasad", "Dr. B. R. Ambedkar", "Jawaharlal Nehru", "Sardar Patel"], optsHi: ["डॉ. राजेंद्र प्रसाद", "डॉ. बी. आर. अम्बेडकर", "जवाहरलाल नेहरू", "सरदार पटेल"], ans: 1, exp: "Dr. B. R. Ambedkar was the Chairman of the Drafting Committee." },
+      { sec: 1, en: "Which gas is most abundant in Earth's atmosphere?", hi: "पृथ्वी के वायुमंडल में कौन सी गैस सर्वाधिक मात्रा में पाई जाती है?", optsEn: ["Oxygen", "Carbon Dioxide", "Nitrogen", "Argon"], optsHi: ["ऑक्सीजन", "कार्बन डाइऑक्साइड", "नाइट्रोजन", "आर्गन"], ans: 2, exp: "Nitrogen makes up approximately 78% of Earth's atmosphere." },
+      { sec: 1, en: "The Reserve Bank of India (RBI) was established in which year?", hi: "भारतीय रिज़र्व बैंक (RBI) की स्थापना किस वर्ष हुई थी?", optsEn: ["1935", "1947", "1949", "1950"], optsHi: ["1935", "1947", "1949", "1950"], ans: 0, exp: "RBI was established on 1 April 1935 under the RBI Act, 1934." },
+      { sec: 1, en: "Which vitamin is produced in the human skin upon exposure to sunlight?", hi: "सूर्य के प्रकाश के संपर्क में आने पर मानव त्वचा में कौन सा विटामिन बनता है?", optsEn: ["Vitamin A", "Vitamin B12", "Vitamin C", "Vitamin D"], optsHi: ["विटामिन A", "विटामिन B12", "विटामिन C", "विटामिन D"], ans: 3, exp: "Vitamin D is synthesized in the skin via UVB rays from sunlight." },
+      { sec: 1, en: "Kaziranga National Park is famous for which animal?", hi: "काजीरंगा राष्ट्रीय उद्यान किस जानवर के लिए प्रसिद्ध है?", optsEn: ["Asiatic Lion", "One-horned Rhinoceros", "Bengal Tiger", "Snow Leopard"], optsHi: ["एशियाई शेर", "एक सींग वाला गैंडा", "बंगाल टाइगर", "हिम तेंदुआ"], ans: 1, exp: "Kaziranga (Assam) hosts two-thirds of the world's great one-horned rhinoceroses." },
+      { sec: 1, en: "Which planet is known as the 'Red Planet'?", hi: "किस ग्रह को 'लाल ग्रह' के नाम से जाना जाता है?", optsEn: ["Venus", "Mars", "Jupiter", "Saturn"], optsHi: ["शुक्र", "मंगल", "बृहस्पति", "शनि"], ans: 1, exp: "Mars appears red due to iron oxide (rust) on its surface." },
+
+      // Section 2: Quantitative Aptitude (10)
+      { sec: 2, en: "If x + 1/x = 5, find the value of x² + 1/x².", hi: "यदि x + 1/x = 5 है, तो x² + 1/x² का मान ज्ञात कीजिए।", optsEn: ["23", "25", "27", "21"], optsHi: ["23", "25", "27", "21"], ans: 0, exp: "x² + 1/x² = (x + 1/x)² − 2 = 25 − 2 = 23." },
+      { sec: 2, en: "A 180 m long train runs at 72 km/h. Time taken to cross a pole is:", hi: "180 मीटर लंबी ट्रेन 72 किमी/घंटा से चलती है। खंभे को पार करने में कितना समय लगेगा?", optsEn: ["8 sec", "9 sec", "10 sec", "12 sec"], optsHi: ["8 सेकंड", "9 सेकंड", "10 सेकंड", "12 सेकंड"], ans: 1, exp: "Speed = 72 × (5/18) = 20 m/s. Time = 180 / 20 = 9 seconds." },
+      { sec: 2, en: "The ratio of Cost Price to Selling Price is 5 : 6. Find the profit percentage.", hi: "क्रय मूल्य और विक्रय मूल्य का अनुपात 5 : 6 है। लाभ प्रतिशत ज्ञात कीजिए।", optsEn: ["16.67%", "20%", "25%", "15%"], optsHi: ["16.67%", "20%", "25%", "15%"], ans: 1, exp: "Profit % = ((6 − 5) / 5) × 100 = 20%." },
+      { sec: 2, en: "Find the Simple Interest on ₹12,000 at 8% p.a. for 3 years.", hi: "₹12,000 पर 8% वार्षिक दर से 3 वर्षों का साधारण ब्याज ज्ञात कीजिए।", optsEn: ["₹2,680", "₹2,880", "₹2,960", "₹3,120"], optsHi: ["₹2,680", "₹2,880", "₹2,960", "₹3,120"], ans: 1, exp: "SI = (12000 × 8 × 3) / 100 = ₹2,880." },
+      { sec: 2, en: "A can complete a work in 12 days and B in 24 days. Together they finish it in:", hi: "A किसी कार्य को 12 दिनों में और B 24 दिनों में पूरा करता है। दोनों मिलकर इसे कितने दिनों में करेंगे?", optsEn: ["6 days", "8 days", "9 days", "10 days"], optsHi: ["6 दिन", "8 दिन", "9 दिन", "10 दिन"], ans: 1, exp: "Combined rate = 1/12 + 1/24 = 3/24 = 1/8 → 8 days." },
+      { sec: 2, en: "The average of first 9 odd natural numbers is:", hi: "प्रथम 9 विषम प्राकृतिक संख्याओं का औसत क्या है?", optsEn: ["8", "9", "10", "11"], optsHi: ["8", "9", "10", "11"], ans: 1, exp: "The average of the first n odd natural numbers is always n = 9." },
+      { sec: 2, en: "If sin θ = 3/5 (θ acute), then cos θ = ?", hi: "यदि sin θ = 3/5 (न्यून कोण) है, तो cos θ का मान क्या होगा?", optsEn: ["4/5", "3/4", "5/4", "2/5"], optsHi: ["4/5", "3/4", "5/4", "2/5"], ans: 0, exp: "cos θ = √(1 − sin²θ) = √(1 − 9/25) = √(16/25) = 4/5." },
+      { sec: 2, en: "What is 15% of 240 + 25% of 160?", hi: "240 का 15% + 160 का 25% कितना होगा?", optsEn: ["72", "76", "80", "84"], optsHi: ["72", "76", "80", "84"], ans: 1, exp: "15% of 240 = 36; 25% of 160 = 40; Total = 76." },
+      { sec: 2, en: "The perimeter of a square is 64 cm. What is its area?", hi: "एक वर्ग का परिमाप 64 सेमी है। इसका क्षेत्रफल क्या होगा?", optsEn: ["196 cm²", "225 cm²", "256 cm²", "289 cm²"], optsHi: ["196 वर्ग सेमी", "225 वर्ग सेमी", "256 वर्ग सेमी", "289 वर्ग सेमी"], ans: 2, exp: "Side = 64 / 4 = 16 cm. Area = 16² = 256 cm²." },
+      { sec: 2, en: "Find the LCM of 12, 18, and 24.", hi: "12, 18 और 24 का लघुत्तम समापवर्त्य (LCM) ज्ञात कीजिए।", optsEn: ["36", "48", "72", "96"], optsHi: ["36", "48", "72", "96"], ans: 2, exp: "Prime factorization gives 2³ × 3² = 8 × 9 = 72." },
+
+      // Section 3: English Comprehension (10)
+      { sec: 3, en: "Select the most appropriate synonym of 'METICULOUS'.", hi: "'METICULOUS' शब्द का सबसे उपयुक्त पर्यायवाची (Synonym) चुनें।", optsEn: ["Careless", "Thorough", "Hasty", "Vague"], optsHi: ["Careless", "Thorough", "Hasty", "Vague"], ans: 1, exp: "Meticulous means showing great attention to detail; very thorough." },
+      { sec: 3, en: "Choose the meaning of the idiom: 'Once in a blue moon'.", hi: "'Once in a blue moon' मुहावरे का सही अर्थ चुनें।", optsEn: ["Very frequently", "Very rarely", "Every month", "Without warning"], optsHi: ["Very frequently", "Very rarely", "Every month", "Without warning"], ans: 1, exp: "'Once in a blue moon' means happening very rarely." },
+      { sec: 3, en: "Identify the correctly spelt word:", hi: "सही वर्तनी (Correctly spelt) वाला शब्द पहचानें:", optsEn: ["Accomodation", "Acommodation", "Accommodation", "Acomodation"], optsHi: ["Accomodation", "Acommodation", "Accommodation", "Acomodation"], ans: 2, exp: "Accommodation has double 'c' and double 'm'." },
+      { sec: 3, en: "Fill in the blank: Neither the students nor the teacher ____ present.", hi: "रिक्त स्थान भरें: Neither the students nor the teacher ____ present.", optsEn: ["were", "are", "was", "have been"], optsHi: ["were", "are", "was", "have been"], ans: 2, exp: "With 'neither...nor', the verb agrees with the nearer subject ('teacher' → singular 'was')." },
+      { sec: 3, en: "Select the antonym of 'BENEVOLENT'.", hi: "'BENEVOLENT' शब्द का विलोम (Antonym) चुनें।", optsEn: ["Kind", "Generous", "Malevolent", "Helpful"], optsHi: ["Kind", "Generous", "Malevolent", "Helpful"], ans: 2, exp: "Benevolent means well-meaning/kind; its opposite is Malevolent." },
+      { sec: 3, en: "One-word substitution: A person who loves books.", hi: "एक शब्द प्रतिस्थापन: A person who loves books.", optsEn: ["Bibliophile", "Philanthropist", "Optimist", "Calligrapher"], optsHi: ["Bibliophile", "Philanthropist", "Optimist", "Calligrapher"], ans: 0, exp: "A bibliophile is a person who collects or has a great love of books." },
+      { sec: 3, en: "Choose the correct passive voice: 'She writes a letter.'", hi: "सही Passive Voice चुनें: 'She writes a letter.'", optsEn: ["A letter is written by her.", "A letter was written by her.", "A letter is being written by her.", "A letter has been written by her."], optsHi: ["A letter is written by her.", "A letter was written by her.", "A letter is being written by her.", "A letter has been written by her."], ans: 0, exp: "Simple Present Active (writes) converts to 'is + V3' (is written)." },
+      { sec: 3, en: "Fill in the blank: He is senior ____ me by three years.", hi: "रिक्त स्थान भरें: He is senior ____ me by three years.", optsEn: ["than", "from", "to", "with"], optsHi: ["than", "from", "to", "with"], ans: 2, exp: "Adjectives like senior, junior, superior, inferior take the preposition 'to'." },
+      { sec: 3, en: "Meaning of the idiom: 'Break the ice'.", hi: "'Break the ice' मुहावरे का अर्थ चुनें।", optsEn: ["To cause a fight", "To initiate a conversation", "To stop working", "To feel cold"], optsHi: ["To cause a fight", "To initiate a conversation", "To stop working", "To feel cold"], ans: 1, exp: "'Break the ice' means to make people feel relaxed and start a conversation." },
+      { sec: 3, en: "Select the synonym of 'PRAGMATIC'.", hi: "'PRAGMATIC' शब्द का पर्यायवाची (Synonym) चुनें।", optsEn: ["Idealistic", "Practical", "Foolish", "Theoretical"], optsHi: ["Idealistic", "Practical", "Foolish", "Theoretical"], ans: 1, exp: "Pragmatic means dealing with things sensibly and realistically (practical)." }
+    ];
+
+    const CBT_SECTIONS = ["Reasoning", "Awareness", "Quant", "English"];
+
+    /* ==========================================================================
+       2. STATE, AUTH & PERSISTENCE (FIREBASE + GRACEFUL LOCAL FALLBACK)
+       ========================================================================== */
+    const LS_ACCOUNTS = "ssc_pulse_accounts_v1";
+    const LS_SESSION  = "ssc_pulse_session_v1";
+    const LS_THEME    = "ssc_pulse_theme_v1";
+
+    let appState = {
+      user: null,          // { uid, email, mode: 'firebase'|'local' }
+      profile: null,       // { name, age, education, targetExam, dateType, targetDate, createdAt, appliedExams: {}, attempts: [] }
+      activeTab: "dashboard",
+      examFilter: "all",
+      postSearch: "",
+      postExamFilter: "ALL",
+      postLevelFilter: "ALL",
+      postOnlyEligible: false,
+      theme: localStorage.getItem(LS_THEME) || "light"
+    };
+
+    let countdownTimerId = null;
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", appState.theme);
+      localStorage.setItem(LS_THEME, appState.theme);
+    }
+    function toggleTheme() {
+      appState.theme = appState.theme === "dark" ? "light" : "dark";
+      applyTheme();
+      renderApp();
+    }
+
+    function showToast(msg, type = "info") {
+      const stack = document.getElementById("toastStack");
+      const colors = { success: "var(--success)", warning: "var(--warning)", danger: "var(--danger)", info: "var(--accent)" };
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.innerHTML = `<span style="width:8px;height:8px;border-radius:50%;background:${colors[type]||colors.info};flex-shrink:0;"></span><span>${msg}</span>`;
+      stack.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    function openModal(html, maxW = "540px") {
+      const box = document.getElementById("modalBox");
+      box.style.maxWidth = maxW;
+      box.innerHTML = html;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+    document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "modalBackdrop") closeModal();
+    });
+
+    function copyText(text, label = "Copied") {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast(`${label} copied to clipboard.`, "success"); } catch (_) {}
+      ta.remove();
+    }
+
+    /* Local Account Store Helpers */
+    function getLocalAccounts() {
+      try { return JSON.parse(localStorage.getItem(LS_ACCOUNTS) || "{}"); } catch (_) { return {}; }
+    }
+    function saveLocalAccounts(obj) {
+      try { localStorage.setItem(LS_ACCOUNTS, JSON.stringify(obj)); } catch (_) {}
+    }
+
+    async function syncProfileToStore() {
+      if (!appState.user || !appState.profile) return;
+      const accounts = getLocalAccounts();
+      const emailKey = appState.user.email.toLowerCase();
+      if (!accounts[emailKey]) accounts[emailKey] = { uid: appState.user.uid, email: emailKey, pass: "" };
+      accounts[emailKey].profile = appState.profile;
+      saveLocalAccounts(accounts);
+      localStorage.setItem(LS_SESSION, JSON.stringify({ user: appState.user, profile: appState.profile }));
+
+      if (appState.user.mode === "firebase" && window.__FB?.ready) {
+        try {
+          await window.__FB.setDoc(window.__FB.doc(window.__FB.db, "users", appState.user.uid), appState.profile, { merge: true });
+        } catch (_) {
+          // Silently rely on local persistence if Firestore rules/network block
+        }
+      }
+    }
+
+    async function handleAuthSubmit(mode, email, password, btn) {
+      const cleanEmail = email.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        document.getElementById("authErr").textContent = "Please enter a valid email address.";
+        return;
+      }
+      if (password.length < 6) {
+        document.getElementById("authErr").textContent = "Password must be at least 6 characters.";
+        return;
+      }
+      document.getElementById("authErr").textContent = "";
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span> ${mode === "signup" ? "Creating account..." : "Signing in..."}`;
+
+      // Try Firebase Auth first, fallback cleanly to local account store
+      let authedUser = null;
+      let loadedProfile = null;
+
+      if (window.__FB?.ready) {
+        try {
+          const cred = mode === "signup"
+            ? await window.__FB.createUserWithEmailAndPassword(window.__FB.auth, cleanEmail, password)
+            : await window.__FB.signInWithEmailAndPassword(window.__FB.auth, cleanEmail, password);
+          authedUser = { uid: cred.user.uid, email: cleanEmail, mode: "firebase" };
+          try {
+            const snap = await window.__FB.getDoc(window.__FB.doc(window.__FB.db, "users", cred.user.uid));
+            if (snap.exists()) loadedProfile = snap.data();
+          } catch (_) {}
+        } catch (err) {
+          // If user already exists or wrong password on Firebase, check if it's a real credential error vs config/network error
+          if (err?.code === "auth/wrong-password" || err?.code === "auth/invalid-credential") {
+            // Check local fallback just in case account was created locally
+            const acc = getLocalAccounts()[cleanEmail];
+            if (acc && acc.pass === btoa(password)) {
+              authedUser = { uid: acc.uid, email: cleanEmail, mode: "local" };
+              loadedProfile = acc.profile || null;
+            } else {
+              btn.disabled = false;
+              btn.textContent = mode === "signup" ? "Create Account" : "Sign In";
+              document.getElementById("authErr").textContent = "Incorrect email or password.";
+              return;
+            }
+          } else if (err?.code === "auth/email-already-in-use") {
+            btn.disabled = false;
+            btn.textContent = "Create Account";
+            document.getElementById("authErr").textContent = "An account with this email already exists. Try Sign In.";
+            return;
+          }
+          // Otherwise (operation-not-allowed, network error, etc.) fall through to local auth
+        }
+      }
+
+      if (!authedUser) {
+        const accounts = getLocalAccounts();
+        const encoded = btoa(password);
+        if (mode === "signup") {
+          if (accounts[cleanEmail]) {
+            btn.disabled = false;
+            btn.textContent = "Create Account";
+            document.getElementById("authErr").textContent = "Account already exists locally. Please Sign In.";
+            return;
+          }
+          const uid = "local_" + Date.now();
+          accounts[cleanEmail] = { uid, email: cleanEmail, pass: encoded, profile: null };
+          saveLocalAccounts(accounts);
+          authedUser = { uid, email: cleanEmail, mode: "local" };
+        } else {
+          const acc = accounts[cleanEmail];
+          if (!acc) {
+            // Auto-create seamlessly on first local login? No, show clear message to create account
+            btn.disabled = false;
+            btn.textContent = "Sign In";
+            document.getElementById("authErr").textContent = "No account found for this email. Switch to Create Account.";
+            return;
+          }
+          if (acc.pass !== encoded) {
+            btn.disabled = false;
+            btn.textContent = "Sign In";
+            document.getElementById("authErr").textContent = "Incorrect password. Please try again.";
+            return;
+          }
+          authedUser = { uid: acc.uid, email: cleanEmail, mode: "local" };
+          loadedProfile = acc.profile || null;
+        }
+      }
+
+      appState.user = authedUser;
+      appState.profile = loadedProfile || getLocalAccounts()[cleanEmail]?.profile || null;
+      localStorage.setItem(LS_SESSION, JSON.stringify({ user: appState.user, profile: appState.profile }));
+      showToast(mode === "signup" ? "Account created! Let's personalize your space." : "Welcome back!", "success");
+      renderApp();
+    }
+
+    async function handleLogout() {
+      clearInterval(countdownTimerId);
+      if (appState.user?.mode === "firebase" && window.__FB?.ready) {
+        try { await window.__FB.signOut(window.__FB.auth); } catch (_) {}
+      }
+      localStorage.removeItem(LS_SESSION);
+      appState.user = null;
+      appState.profile = null;
+      closeModal();
+      showToast("Signed out successfully.", "info");
+      renderApp();
+    }
+
+    /* ==========================================================================
+       3. ELIGIBILITY & HELPER UTILITIES
+       ========================================================================== */
+    function isEligibleFor(minEdu, minAge, maxAge) {
+      if (!appState.profile) return { ok: true, reason: "" };
+      const uEdu = EDU_RANK[appState.profile.education] || 1;
+      const rEdu = EDU_RANK[minEdu] || 1;
+      const age = Number(appState.profile.age);
+      if (uEdu < rEdu) return { ok: false, reason: `Requires ${minEdu}` };
+      if (age < minAge) return { ok: false, reason: `Min age ${minAge}` };
+      if (age > maxAge) return { ok: false, reason: `Max age ${maxAge} (UR)` };
+      return { ok: true, reason: "Eligible" };
+    }
+
+    function getGreeting() {
+      const h = new Date().getHours();
+      if (h < 12) return "Good morning";
+      if (h < 17) return "Good afternoon";
+      return "Good evening";
+    }
+
+    function getInitials(name) {
+      if (!name) return "U";
+      return name.trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+    }
+
+    function defaultTargetDate(daysAhead = 90) {
+      const d = new Date(Date.now() + daysAhead * 86400000);
+      return d.toISOString().split("T")[0];
+    }
+
+    function formatDateNice(iso) {
+      if (!iso) return "Not set";
+      const d = new Date(iso + "T00:00:00");
+      return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    }
+
+    function updateSlider(container) {
+      if (!container) return;
+      const active = container.querySelector(".segmented-btn.active");
+      const slider = container.querySelector(".segmented-slider");
+      if (!active || !slider) return;
+      slider.style.width = active.offsetWidth + "px";
+      slider.style.transform = `translateX(${active.offsetLeft - 4}px)`;
+    }
+
+    /* ==========================================================================
+       4. RENDERER: AUTH -> ONBOARDING -> MAIN APP
+       ========================================================================== */
+    let authMode = "signin";
+    let obDraft = {
+      name: "",
+      age: "",
+      education: "Graduation / Pursuing",
+      targetExam: "SSC CGL",
+      dateType: "Exam Date",
+      targetDate: defaultTargetDate(90)
+    };
+
+    function renderApp() {
+      clearInterval(countdownTimerId);
+      const root = document.getElementById("root");
+
+      if (!appState.user) {
+        root.innerHTML = renderAuthScreen();
+        setTimeout(() => updateSlider(document.getElementById("authSeg")), 20);
+        return;
+      }
+
+      if (!appState.profile) {
+        root.innerHTML = renderOnboardingScreen();
+        setTimeout(() => updateSlider(document.getElementById("obDateSeg")), 20);
+        return;
+      }
+
+      root.innerHTML = renderMainShell();
+      setTimeout(() => updateSlider(document.getElementById("topNavSeg")), 20);
+      if (appState.activeTab === "dashboard") startDashboardCountdown();
+    }
+
+    /* ---------------- AUTH SCREEN ---------------- */
+    function renderAuthScreen() {
+      return `
+        <div class="center-screen view-in">
+          <div style="margin-bottom:24px;">
+            <div class="brand-logo">
+              <div class="brand-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+              </div>
+              <span>SSC Pulse</span>
+            </div>
+          </div>
+
+          <div class="card auth-card">
+            <div style="text-align:center;margin-bottom:22px;">
+              <h1 style="font-size:22px;">${authMode === "signin" ? "Welcome back" : "Create your account"}</h1>
+              <p style="font-size:13.5px;color:var(--text-2);margin-top:4px;">Focused preparation for Staff Selection Commission</p>
+            </div>
+
+            <div style="display:flex;justify-content:center;margin-bottom:22px;">
+              <div class="segmented" id="authSeg" style="width:100%;">
+                <div class="segmented-slider"></div>
+                <button class="segmented-btn ${authMode === "signin" ? "active" : ""}" style="flex:1;" onclick="authMode='signin';renderApp()">Sign In</button>
+                <button class="segmented-btn ${authMode === "signup" ? "active" : ""}" style="flex:1;" onclick="authMode='signup';renderApp()">Create Account</button>
+              </div>
+            </div>
+
+            <form onsubmit="event.preventDefault();handleAuthSubmit(authMode, document.getElementById('authEmail').value, document.getElementById('authPass').value, document.getElementById('authSubmitBtn'))" style="display:flex;flex-direction:column;gap:14px;">
+              <div class="field">
+                <label class="field-label" for="authEmail">Email Address</label>
+                <input class="input" id="authEmail" type="email" placeholder="you@example.com" required autocomplete="email" />
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="authPass">Password</label>
+                <div class="input-wrap">
+                  <input class="input" id="authPass" type="password" placeholder="Minimum 6 characters" required autocomplete="${authMode === "signup" ? "new-password" : "current-password"}" style="padding-right:44px;" />
+                  <button type="button" class="input-eye" onclick="const i=document.getElementById('authPass');i.type=i.type==='password'?'text':'password';" aria-label="Toggle password visibility">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="field-err" id="authErr"></div>
+
+              <button type="submit" class="btn btn-primary btn-lg btn-full" id="authSubmitBtn">
+                ${authMode === "signin" ? "Sign In" : "Create Account"}
+              </button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ---------------- ONBOARDING SCREEN ---------------- */
+    function renderOnboardingScreen() {
+      const edus = ["10th Pass", "12th Pass", "Graduation / Pursuing", "Post Graduation"];
+      const targets = ["SSC CGL", "SSC CHSL", "SSC MTS", "SSC CPO", "SSC GD Constable", "SSC Stenographer", "SSC Selection Post", "SSC JE"];
+      return `
+        <div class="center-screen view-in">
+          <div class="card onboard-card">
+            <div style="margin-bottom:22px;">
+              <span class="pill pill-accent" style="margin-bottom:10px;">Quick Setup</span>
+              <h1 style="font-size:23px;">Personalize your SSC journey</h1>
+              <p style="font-size:13.5px;color:var(--text-2);margin-top:4px;">We use this to check your post eligibility and power your countdown.</p>
+            </div>
+
+            <form onsubmit="event.preventDefault();completeOnboarding()" style="display:flex;flex-direction:column;gap:18px;">
+              <div class="grid-2" style="gap:12px;">
+                <div class="field">
+                  <label class="field-label" for="obName">Your Name</label>
+                  <input class="input" id="obName" type="text" placeholder="e.g., Veer, Rahul" value="${obDraft.name}" oninput="obDraft.name=this.value" required />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="obAge">Age (16–45)</label>
+                  <input class="input tabular" id="obAge" type="number" min="16" max="45" placeholder="e.g., 22" value="${obDraft.age}" oninput="obDraft.age=this.value" required />
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="field-label">Education Qualification</label>
+                <div class="choice-grid">
+                  ${edus.map((e) => `
+                    <button type="button" class="choice-card ${obDraft.education === e ? "selected" : ""}" onclick="obDraft.education='${e}';renderApp()">
+                      <div style="font-weight:600;font-size:13.5px;">${e}</div>
+                    </button>
+                  `).join("")}
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="field-label">What exam are you targeting?</label>
+                <div class="choice-grid-4">
+                  ${targets.map((t) => `
+                    <button type="button" class="choice-card ${obDraft.targetExam === t ? "selected" : ""}" onclick="obDraft.targetExam='${t}';renderApp()">
+                      <div style="font-weight:600;font-size:13px;">${t}</div>
+                    </button>
+                  `).join("")}
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="field-label">Exam Date or Preparation Target Date</label>
+                <div class="segmented" id="obDateSeg" style="width:100%;margin-bottom:8px;">
+                  <div class="segmented-slider"></div>
+                  <button type="button" class="segmented-btn ${obDraft.dateType === "Exam Date" ? "active" : ""}" style="flex:1;" onclick="obDraft.dateType='Exam Date';renderApp()">Exam Date</button>
+                  <button type="button" class="segmented-btn ${obDraft.dateType === "Prep Target" ? "active" : ""}" style="flex:1;" onclick="obDraft.dateType='Prep Target';renderApp()">My Prep Target Date</button>
+                </div>
+                <input class="input tabular" id="obDate" type="date" value="${obDraft.targetDate}" oninput="obDraft.targetDate=this.value" required />
+                <div class="chip-row" style="margin-top:6px;">
+                  <button type="button" class="chip" onclick="obDraft.targetDate=defaultTargetDate(30);renderApp()">In 30 Days</button>
+                  <button type="button" class="chip" onclick="obDraft.targetDate=defaultTargetDate(60);renderApp()">In 60 Days</button>
+                  <button type="button" class="chip" onclick="obDraft.targetDate=defaultTargetDate(90);renderApp()">In 90 Days</button>
+                  <button type="button" class="chip" onclick="obDraft.targetDate=defaultTargetDate(180);renderApp()">In 6 Months</button>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-lg btn-full" style="margin-top:4px;">Enter Dashboard →</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    async function completeOnboarding() {
+      const name = obDraft.name.trim();
+      const age = Number(obDraft.age);
+      if (!name || age < 16 || age > 45 || !obDraft.targetDate) {
+        showToast("Please fill in your name, valid age (16–45), and target date.", "warning");
+        return;
+      }
+      appState.profile = {
+        name,
+        age,
+        education: obDraft.education,
+        targetExam: obDraft.targetExam,
+        dateType: obDraft.dateType,
+        targetDate: obDraft.targetDate,
+        createdAt: new Date().toISOString().split("T")[0],
+        appliedExams: {},
+        attempts: []
+      };
+      await syncProfileToStore();
+      showToast(`Welcome, ${name}! Your dashboard is ready.`, "success");
+      renderApp();
+    }
+
+    /* ---------------- MAIN APP SHELL ---------------- */
+    function renderMainShell() {
+      const p = appState.profile;
+      const tab = appState.activeTab;
+      let content = "";
+      if (tab === "dashboard") content = viewDashboard();
+      else if (tab === "exams") content = viewExams();
+      else content = viewPostExplorer();
+
+      return `
+        <header class="topbar">
+          <div class="brand-logo" style="cursor:pointer;" onclick="switchTab('dashboard')">
+            <div class="brand-icon" style="width:30px;height:30px;border-radius:8px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            </div>
+            <span>SSC Pulse</span>
+          </div>
+
+          <div class="segmented desktop-nav" id="topNavSeg">
+            <div class="segmented-slider"></div>
+            <button class="segmented-btn ${tab === "dashboard" ? "active" : ""}" onclick="switchTab('dashboard')">Dashboard</button>
+            <button class="segmented-btn ${tab === "exams" ? "active" : ""}" onclick="switchTab('exams')">Exams</button>
+            <button class="segmented-btn ${tab === "posts" ? "active" : ""}" onclick="switchTab('posts')">Post Explorer</button>
+          </div>
+
+          <div class="topbar-right">
+            <button class="icon-btn" onclick="toggleTheme()" title="Toggle Theme" aria-label="Toggle Theme">
+              ${appState.theme === "dark"
+                ? `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`
+                : `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`
+              }
+            </button>
+            <button class="avatar-chip" onclick="openProfileModal()">
+              <span class="avatar-circle">${getInitials(p.name)}</span>
+              <span>${p.name.split(" ")[0]}</span>
+            </button>
+          </div>
+        </header>
+
+        <main class="container view-in">${content}</main>
+
+        <nav class="mobile-bar" aria-label="Mobile Navigation">
+          <button class="mobile-tab ${tab === "dashboard" ? "active" : ""}" onclick="switchTab('dashboard')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            Dashboard
+          </button>
+          <button class="mobile-tab ${tab === "exams" ? "active" : ""}" onclick="switchTab('exams')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            Exams
+          </button>
+          <button class="mobile-tab ${tab === "posts" ? "active" : ""}" onclick="switchTab('posts')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            Post Explorer
+          </button>
+        </nav>
+      `;
+    }
+
+    function switchTab(tab) {
+      appState.activeTab = tab;
+      renderApp();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    /* ==========================================================================
+       5. VIEW 1: DASHBOARD (LIVE COUNTDOWN + ELIGIBILITY + QUICK START)
+       ========================================================================== */
+    function viewDashboard() {
+      const p = appState.profile;
+      const eligibleExams = EXAMS.filter((e) => isEligibleFor(e.minEdu, e.minAge, e.maxAge).ok).length;
+      const eligiblePosts = POSTS.filter((pt) => isEligibleFor(pt.minEdu, pt.minAge, pt.maxAge).ok).length;
+      const appliedList = Object.values(p.appliedExams || {});
+      const attempts = p.attempts || [];
+      const bestScore = attempts.length ? Math.max(...attempts.map((a) => a.score)) : null;
+
+      // Match target exam object
+      const targetExamObj = EXAMS.find((e) => p.targetExam.includes(e.id) || p.targetExam === e.name) || EXAMS[0];
+      const targetApplied = p.appliedExams?.[targetExamObj.id];
+
+      return `
+        <div style="margin-bottom:22px;">
+          <h1 style="font-size:26px;">${getGreeting()}, ${p.name.split(" ")[0]}.</h1>
+          <p style="font-size:14px;color:var(--text-2);margin-top:4px;">Target: <strong>${p.targetExam}</strong> · ${p.education} · Age ${p.age}</p>
+        </div>
+
+        <!-- Hero Countdown Card -->
+        <section class="hero-countdown">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span class="pill pill-accent"><span class="pill-dot"></span>${p.targetExam} · ${p.dateType}</span>
+              <span class="tabular" style="font-size:13px;color:var(--text-2);font-weight:600;">${formatDateNice(p.targetDate)}</span>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="openProfileModal()">Change Date</button>
+          </div>
+
+          <div class="countdown-grid">
+            <div class="cd-box"><div class="cd-num tabular" id="cdDays">--</div><div class="cd-lbl">Days</div></div>
+            <div class="cd-box"><div class="cd-num tabular" id="cdHours">--</div><div class="cd-lbl">Hours</div></div>
+            <div class="cd-box"><div class="cd-num tabular" id="cdMins">--</div><div class="cd-lbl">Minutes</div></div>
+            <div class="cd-box"><div class="cd-num tabular" id="cdSecs">--</div><div class="cd-lbl">Seconds</div></div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--text-2);margin-bottom:6px;">
+            <span id="cdInsight">Stay consistent — every mock test sharpens your speed.</span>
+            <span class="tabular" id="cdPct" style="font-weight:600;color:var(--text);">0%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="cdBar" style="width:0%;"></div></div>
+        </section>
+
+        <!-- 3-Metric Row -->
+        <div class="grid-3" style="margin-bottom:20px;">
+          <div class="card card-hover">
+            <div style="font-size:12.5px;font-weight:600;color:var(--text-2);">Your Eligibility</div>
+            <div class="tabular" style="font-size:24px;font-weight:800;margin:8px 0 4px;">${eligibleExams} Exams · ${eligiblePosts} Posts</div>
+            <div style="font-size:12.5px;color:var(--text-2);">Based on Age ${p.age} & ${p.education}</div>
+          </div>
+
+          <div class="card card-hover" style="cursor:pointer;" onclick="switchTab('exams')">
+            <div style="font-size:12.5px;font-weight:600;color:var(--text-2);">Applied Exams</div>
+            <div class="tabular" style="font-size:24px;font-weight:800;margin:8px 0 4px;">${appliedList.length}</div>
+            <div style="font-size:12.5px;color:var(--accent);font-weight:600;">Open Exams & Admit Cards →</div>
+          </div>
+
+          <div class="card card-hover">
+            <div style="font-size:12.5px;font-weight:600;color:var(--text-2);">Mock Performance</div>
+            <div class="tabular" style="font-size:24px;font-weight:800;margin:8px 0 4px;">${attempts.length ? `${bestScore.toFixed(1)} Best` : "0 Attempts"}</div>
+            <div style="font-size:12.5px;color:var(--text-2);">${attempts.length ? `${attempts.length} CBT test(s) completed` : "Start your first timed CBT mock"}</div>
+          </div>
+        </div>
+
+        <!-- Active Admit Cards or Target Exam Spotlight -->
+        ${appliedList.length ? `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+              <h3 style="font-size:16px;">Your Active Admit Cards</h3>
+              <button class="btn btn-ghost btn-sm" onclick="switchTab('exams')">View All</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${appliedList.map((a) => `
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:14px;background:var(--subtle);border:1px solid var(--border);">
+                  <div>
+                    <div style="font-weight:700;font-size:14.5px;">${a.examName}</div>
+                    <div class="tabular" style="font-size:12.5px;color:var(--text-2);margin-top:2px;">Roll ID: <strong>${a.rollId}</strong> · Pass: <strong>${a.password}</strong></div>
+                  </div>
+                  <div style="display:flex;gap:8px;">
+                    <button class="btn btn-secondary btn-sm" onclick="openCredentialsModal('${a.examId}')">Admit Card</button>
+                    <button class="btn btn-primary btn-sm" onclick="openCBTLoginModal('${a.examId}')">Start Exam</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        ` : `
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
+            <div>
+              <span class="pill pill-accent" style="margin-bottom:8px;">Recommended Next Step</span>
+              <h3 style="font-size:17px;">Ready to take ${targetExamObj.name}?</h3>
+              <p style="font-size:13.5px;color:var(--text-2);margin-top:4px;">Generate your Roll ID & Password in 1 click and launch the bilingual CBT test.</p>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-secondary" onclick="switchTab('posts')">Explore SSC Posts</button>
+              <button class="btn btn-primary" onclick="applyExamOneClick('${targetExamObj.id}', this)">Apply in 1 Click</button>
+            </div>
+          </div>
+        `}
+      `;
+    }
+
+    function startDashboardCountdown() {
+      const p = appState.profile;
+      if (!p?.targetDate) return;
+      const targetTs = new Date(p.targetDate + "T09:00:00").getTime();
+      const startTs = new Date((p.createdAt || defaultTargetDate(0)) + "T00:00:00").getTime();
+
+      function tick() {
+        const now = Date.now();
+        const diff = Math.max(0, targetTs - now);
+        const days = Math.floor(diff / 86400000);
+        const hrs = Math.floor((diff % 86400000) / 3600000);
+        const mins = Math.floor((diff % 3600000) / 60000);
+        const secs = Math.floor((diff % 60000) / 1000);
+
+        const dEl = document.getElementById("cdDays");
+        if (!dEl) return clearInterval(countdownTimerId);
+        dEl.textContent = String(days).padStart(2, "0");
+        document.getElementById("cdHours").textContent = String(hrs).padStart(2, "0");
+        document.getElementById("cdMins").textContent = String(mins).padStart(2, "0");
+        document.getElementById("cdSecs").textContent = String(secs).padStart(2, "0");
+
+        const totalSpan = Math.max(86400000, targetTs - startTs);
+        const pct = Math.min(100, Math.max(2, Math.round(((now - startTs) / totalSpan) * 100)));
+        document.getElementById("cdPct").textContent = pct + "%";
+        document.getElementById("cdBar").style.width = pct + "%";
+
+        const insight = days === 0
+          ? "Target day is here — stay calm and trust your preparation."
+          : days <= 15
+            ? `${days} days left — focus on daily full-length mocks & revision.`
+            : days <= 60
+              ? `${days} days left — aim for 1 timed CBT mock every 2–3 days.`
+              : `${days} days left — build strong fundamentals & track weekly mocks.`;
+        document.getElementById("cdInsight").textContent = insight;
+      }
+      tick();
+      countdownTimerId = setInterval(tick, 1000);
+    }
+
+    /* ==========================================================================
+       6. VIEW 2: EXAMS SECTION + 1-CLICK APPLY + CREDENTIALS MODAL
+       ========================================================================== */
+    function viewExams() {
+      const p = appState.profile;
+      const applied = p.appliedExams || {};
+      const list = EXAMS.filter((ex) => {
+        if (appState.examFilter === "eligible") return isEligibleFor(ex.minEdu, ex.minAge, ex.maxAge).ok;
+        if (appState.examFilter === "applied") return !!applied[ex.id];
+        return true;
+      });
+
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:20px;">
+          <div>
+            <h1 style="font-size:24px;">SSC Examinations</h1>
+            <p style="font-size:13.5px;color:var(--text-2);margin-top:3px;">Apply in 1 click to auto-generate your Roll ID & Password and start the CBT.</p>
+          </div>
+          <div class="chip-row">
+            <button class="chip ${appState.examFilter === "all" ? "active" : ""}" onclick="appState.examFilter='all';renderApp()">All Exams (${EXAMS.length})</button>
+            <button class="chip ${appState.examFilter === "eligible" ? "active" : ""}" onclick="appState.examFilter='eligible';renderApp()">Eligible for Me</button>
+            <button class="chip ${appState.examFilter === "applied" ? "active" : ""}" onclick="appState.examFilter='applied';renderApp()">Applied (${Object.keys(applied).length})</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          ${list.map((ex) => {
+            const elig = isEligibleFor(ex.minEdu, ex.minAge, ex.maxAge);
+            const app = applied[ex.id];
+            const lastAttempt = (p.attempts || []).find((a) => a.examId === ex.id);
+            return `
+              <div class="card card-hover" style="display:flex;flex-direction:column;justify-content:space-between;gap:16px;">
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+                    <span class="pill ${app ? "pill-success" : "pill-accent"}">${app ? "Applied ✓" : ex.id}</span>
+                    <span class="pill ${elig.ok ? "pill-success" : "pill-neutral"}">${elig.ok ? "Eligible ✓" : elig.reason}</span>
+                  </div>
+                  <h3 style="font-size:17px;">${ex.name}</h3>
+                  <div style="font-size:12.5px;color:var(--text-2);margin-top:2px;">${ex.fullName}</div>
+                  <p style="font-size:13px;color:var(--text-2);margin-top:10px;">${ex.desc}</p>
+
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+                    <span class="pill pill-neutral tabular">${ex.qCount} Qs · ${ex.mins} Mins</span>
+                    <span class="pill pill-neutral tabular">+${ex.pos} / -${ex.neg}</span>
+                    <span class="pill pill-neutral">${ex.minEdu}</span>
+                  </div>
+
+                  ${app ? `
+                    <div class="tabular" style="margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--subtle);font-size:12.5px;display:flex;justify-content:space-between;align-items:center;">
+                      <span>Roll ID: <strong>${app.rollId}</strong></span>
+                      ${lastAttempt ? `<span style="color:var(--accent);font-weight:600;">Last: ${lastAttempt.score}/${lastAttempt.maxScore}</span>` : `<span style="color:var(--text-2);">Ready</span>`}
+                    </div>
+                  ` : ""}
+                </div>
+
+                <div style="display:flex;gap:8px;">
+                  ${app ? `
+                    <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="openCredentialsModal('${ex.id}')">Credentials</button>
+                    <button class="btn btn-primary btn-sm" style="flex:1.4;" onclick="openCBTLoginModal('${ex.id}')">${lastAttempt ? "Retake Exam" : "Start Exam"}</button>
+                  ` : `
+                    <button class="btn btn-primary btn-full" onclick="applyExamOneClick('${ex.id}', this)">Apply in 1 Click</button>
+                  `}
+                </div>
+              </div>
+            `;
+          }).join("") || `<div class="card" style="grid-column:1/-1;text-align:center;padding:36px;color:var(--text-2);">No examinations match this filter.</div>`}
+        </div>
+      `;
+    }
+
+    function applyExamOneClick(examId, btn) {
+      const ex = EXAMS.find((e) => e.id === examId);
+      if (!ex || !appState.profile) return;
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<span class="spinner"></span> Generating ID...`;
+      }
+      setTimeout(async () => {
+        const randNum = Math.floor(100000 + Math.random() * 900000);
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        const randPass = Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join("") + "-" + Math.floor(1000 + Math.random() * 9000);
+
+        if (!appState.profile.appliedExams) appState.profile.appliedExams = {};
+        appState.profile.appliedExams[examId] = {
+          examId,
+          examName: ex.name,
+          candidateName: appState.profile.name,
+          rollId: `SSC26-${examId}-${randNum}`,
+          password: randPass,
+          issuedAt: new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
+        };
+        await syncProfileToStore();
+        renderApp();
+        openCredentialsModal(examId);
+        showToast(`Applied for ${ex.name}! Admit credentials generated.`, "success");
+      }, 380);
+    }
+
+    function openCredentialsModal(examId) {
+      const app = appState.profile?.appliedExams?.[examId];
+      if (!app) return;
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+          <div>
+            <span class="pill pill-success" style="margin-bottom:6px;">Admit Credentials Issued</span>
+            <h2 style="font-size:19px;">${app.examName}</h2>
+          </div>
+          <button class="icon-btn" onclick="closeModal()" aria-label="Close">✕</button>
+        </div>
+
+        <div style="padding:18px;border-radius:16px;background:var(--subtle);border:1px solid var(--border);display:flex;flex-direction:column;gap:12px;margin-bottom:20px;">
+          <div style="display:flex;justify-content:space-between;font-size:13.5px;">
+            <span style="color:var(--text-2);">Candidate Name</span>
+            <strong>${app.candidateName}</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:13.5px;">
+            <span style="color:var(--text-2);">Exam Roll ID</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <strong class="tabular" style="font-size:14.5px;color:var(--accent);">${app.rollId}</strong>
+              <button class="btn btn-secondary btn-sm" style="height:26px;padding:0 8px;font-size:11.5px;" onclick="copyText('${app.rollId}','Roll ID')">Copy</button>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:13.5px;">
+            <span style="color:var(--text-2);">Exam Password</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <strong class="tabular" style="font-size:14.5px;">${app.password}</strong>
+              <button class="btn btn-secondary btn-sm" style="height:26px;padding:0 8px;font-size:11.5px;" onclick="copyText('${app.password}','Password')">Copy</button>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--text-2);padding-top:6px;border-top:1px solid var(--border);">
+            <span>Issued on ${app.issuedAt}</span>
+            <span>Auto-verified</span>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+          <button class="btn btn-secondary" onclick="closeModal()">Done</button>
+          <button class="btn btn-primary" onclick="closeModal();openCBTLoginModal('${examId}')">Start Exam Now →</button>
+        </div>
+      `);
+    }
+
+    /* ==========================================================================
+       7. CBT LOGIN MODAL & FULL-SCREEN BILINGUAL CBT ENGINE
+       ========================================================================== */
+    let cbt = null;
+    let cbtTimerId = null;
+
+    function openCBTLoginModal(examId) {
+      const app = appState.profile?.appliedExams?.[examId];
+      const ex = EXAMS.find((e) => e.id === examId);
+      if (!app || !ex) return;
+
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <div>
+            <h2 style="font-size:18px;">Candidate Exam Login</h2>
+            <p style="font-size:13px;color:var(--text-2);">${ex.name} · ${ex.qCount} Questions · ${ex.mins} Mins</p>
+          </div>
+          <button class="icon-btn" onclick="closeModal()">✕</button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:18px;">
+          <div class="field">
+            <label class="field-label">Exam Roll ID</label>
+            <input class="input tabular" id="cbtInRoll" placeholder="SSC26-..." />
+          </div>
+          <div class="field">
+            <label class="field-label">Exam Password</label>
+            <input class="input tabular" id="cbtInPass" type="password" placeholder="Enter generated password" />
+          </div>
+          <div class="field">
+            <label class="field-label">Default Language</label>
+            <select class="select" id="cbtInLang">
+              <option value="en">English</option>
+              <option value="hi">हिन्दी (Hindi)</option>
+            </select>
+          </div>
+          <div class="field-err" id="cbtLoginErr"></div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('cbtInRoll').value='${app.rollId}';document.getElementById('cbtInPass').value='${app.password}';">Auto-Fill My Credentials</button>
+          <button class="btn btn-primary" onclick="verifyAndLaunchCBT('${examId}')">Launch CBT →</button>
+        </div>
+      `, "460px");
+    }
+
+    function verifyAndLaunchCBT(examId) {
+      const app = appState.profile?.appliedExams?.[examId];
+      const roll = document.getElementById("cbtInRoll").value.trim();
+      const pass = document.getElementById("cbtInPass").value.trim();
+      const lang = document.getElementById("cbtInLang").value;
+      if (roll !== app.rollId || pass !== app.password) {
+        document.getElementById("cbtLoginErr").textContent = "Invalid Roll ID or Password. Tap 'Auto-Fill My Credentials' for quick entry.";
+        return;
+      }
+      closeModal();
+      launchCBT(examId, lang);
+    }
+
+    function launchCBT(examId, lang) {
+      const ex = EXAMS.find((e) => e.id === examId);
+      const app = appState.profile.appliedExams[examId];
+
+      // Pick 5 questions from each of the 4 sections (20 total)
+      const questions = [];
+      for (let s = 0; s < 4; s++) {
+        const pool = QUESTION_BANK.filter((q) => q.sec === s);
+        const offset = (examId.charCodeAt(0) + s) % 5;
+        for (let i = 0; i < 5; i++) questions.push(pool[(offset + i) % pool.length]);
+      }
+
+      cbt = {
+        exam: ex,
+        app,
+        lang,
+        questions,
+        idx: 0,
+        secsLeft: ex.mins * 60,
+        answers: {},
+        visited: new Set([0]),
+        review: new Set()
+      };
+
+      document.getElementById("cbtTitle").textContent = `${ex.name} — Computer Based Test`;
+      document.getElementById("cbtSub").textContent = `${app.candidateName} · ${app.rollId}`;
+      document.getElementById("cbtFooter").style.display = "flex";
+      document.getElementById("cbtBody").style.gridTemplateColumns = "";
+      document.getElementById("cbtPalette").style.display = "";
+      document.getElementById("cbtOverlay").classList.add("open");
+      document.body.style.overflow = "hidden";
+
+      renderCBTView();
+      startCBTTimer();
+    }
+
+    function startCBTTimer() {
+      clearInterval(cbtTimerId);
+      const box = document.getElementById("cbtTimerBox");
+      const txt = document.getElementById("cbtTimerText");
+      function tick() {
+        const m = String(Math.floor(cbt.secsLeft / 60)).padStart(2, "0");
+        const s = String(cbt.secsLeft % 60).padStart(2, "0");
+        txt.textContent = `${m}:${s}`;
+        box.classList.toggle("warn", cbt.secsLeft <= 300 && cbt.secsLeft > 60);
+        box.classList.toggle("danger", cbt.secsLeft <= 60);
+        if (cbt.secsLeft <= 0) {
+          clearInterval(cbtTimerId);
+          finishCBT();
+        }
+        cbt.secsLeft--;
+      }
+      tick();
+      cbtTimerId = setInterval(tick, 1000);
+    }
+
+    function renderCBTView() {
+      const q = cbt.questions[cbt.idx];
+      const isHi = cbt.lang === "hi";
+      const opts = isHi ? q.optsHi : q.optsEn;
+      const sel = cbt.answers[cbt.idx];
+      const keys = ["A", "B", "C", "D"];
+
+      // Section tabs
+      document.getElementById("cbtSecTabs").innerHTML = CBT_SECTIONS.map((name, sIdx) => {
+        const count = cbt.questions.filter((item, i) => item.sec === sIdx && cbt.answers[i] !== undefined).length;
+        return `<button class="chip ${q.sec === sIdx ? "active" : ""}" onclick="jumpCBTSec(${sIdx})">${name} (${count}/5)</button>`;
+      }).join("");
+
+      document.getElementById("cbtQArea").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;margin-bottom:18px;border-bottom:1px solid var(--border);">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <strong class="tabular" style="font-size:15px;">Question ${cbt.idx + 1} of ${cbt.questions.length}</strong>
+            ${cbt.review.has(cbt.idx) ? `<span class="pill pill-warning">Marked</span>` : ""}
+          </div>
+          <span class="pill pill-neutral tabular">+${cbt.exam.pos} / -${cbt.exam.neg}</span>
+        </div>
+        <div class="${isHi ? "lang-hi" : ""}" style="font-size:16.5px;font-weight:500;line-height:1.65;margin-bottom:22px;">
+          ${isHi ? q.hi : q.en}
+        </div>
+        <div>
+          ${opts.map((opt, i) => `
+            <button class="opt-btn ${sel === i ? "selected" : ""}" onclick="selectCBTOpt(${i})">
+              <span class="opt-key">${keys[i]}</span>
+              <span class="${isHi ? "lang-hi" : ""}" style="font-size:14.5px;padding-top:2px;">${opt}</span>
+            </button>
+          `).join("")}
+        </div>
+      `;
+
+      // Palette
+      let ans = 0, unans = 0, rev = 0, notVis = 0;
+      document.getElementById("cbtPalGrid").innerHTML = cbt.questions.map((_, i) => {
+        const hasA = cbt.answers[i] !== undefined;
+        const isR = cbt.review.has(i);
+        const isV = cbt.visited.has(i);
+        let cls = "";
+        if (hasA && isR) { cls = "ans-rev"; ans++; rev++; }
+        else if (hasA) { cls = "ans"; ans++; }
+        else if (isR) { cls = "rev"; rev++; }
+        else if (isV) { cls = "unans"; unans++; }
+        else notVis++;
+        if (i === cbt.idx) cls += " current";
+        return `<button class="pal-tile ${cls}" onclick="goCBTQ(${i})">${i + 1}</button>`;
+      }).join("");
+
+      document.getElementById("pAns").textContent = ans;
+      document.getElementById("pUnans").textContent = unans;
+      document.getElementById("pRev").textContent = rev;
+      document.getElementById("pNotVis").textContent = notVis;
+      document.getElementById("cbtPrevBtn").disabled = cbt.idx === 0;
+    }
+
+    function jumpCBTSec(sIdx) {
+      const i = cbt.questions.findIndex((q) => q.sec === sIdx);
+      if (i >= 0) goCBTQ(i);
+    }
+    function goCBTQ(i) {
+      cbt.idx = i;
+      cbt.visited.add(i);
+      renderCBTView();
+      document.getElementById("cbtPalette").classList.remove("open");
+    }
+    function selectCBTOpt(optIdx) {
+      cbt.answers[cbt.idx] = optIdx;
+      renderCBTView();
+      const b = document.getElementById("cbtSavedBadge");
+      b.style.opacity = "1";
+      clearTimeout(window.__saveT);
+      window.__saveT = setTimeout(() => { b.style.opacity = "0"; }, 1100);
+    }
+
+    document.getElementById("cbtLangBtn").addEventListener("click", () => {
+      if (!cbt) return;
+      cbt.lang = cbt.lang === "en" ? "hi" : "en";
+      renderCBTView();
+    });
+    document.getElementById("cbtPalToggle").addEventListener("click", () => {
+      document.getElementById("cbtPalette").classList.toggle("open");
+    });
+    document.getElementById("cbtPrevBtn").addEventListener("click", () => {
+      if (cbt && cbt.idx > 0) goCBTQ(cbt.idx - 1);
+    });
+    document.getElementById("cbtClearBtn").addEventListener("click", () => {
+      if (!cbt) return;
+      delete cbt.answers[cbt.idx];
+      cbt.review.delete(cbt.idx);
+      renderCBTView();
+    });
+    document.getElementById("cbtRevNextBtn").addEventListener("click", () => {
+      if (!cbt) return;
+      cbt.review.add(cbt.idx);
+      if (cbt.idx < cbt.questions.length - 1) goCBTQ(cbt.idx + 1);
+      else renderCBTView();
+    });
+    document.getElementById("cbtSaveNextBtn").addEventListener("click", () => {
+      if (!cbt) return;
+      if (cbt.idx < cbt.questions.length - 1) goCBTQ(cbt.idx + 1);
+      else showToast("You are on the last question. Click Submit when ready.", "info");
+    });
+
+    document.getElementById("cbtSubmitBtn").addEventListener("click", () => {
+      if (!cbt) return;
+      const att = Object.keys(cbt.answers).length;
+      const un = cbt.questions.length - att;
+      openModal(`
+        <h2 style="font-size:18px;margin-bottom:6px;">Submit Examination?</h2>
+        <p style="font-size:13.5px;color:var(--text-2);margin-bottom:16px;">Once submitted, your scorecard and detailed solutions will be generated.</p>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;text-align:center;">
+          <div style="padding:12px;border-radius:12px;background:var(--success-soft);"><strong class="tabular" style="font-size:20px;color:var(--success);">${att}</strong><div style="font-size:11.5px;">Attempted</div></div>
+          <div style="padding:12px;border-radius:12px;background:var(--danger-soft);"><strong class="tabular" style="font-size:20px;color:var(--danger);">${un}</strong><div style="font-size:11.5px;">Unanswered</div></div>
+          <div style="padding:12px;border-radius:12px;background:var(--warning-soft);"><strong class="tabular" style="font-size:20px;color:var(--warning);">${cbt.review.size}</strong><div style="font-size:11.5px;">Marked</div></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;">
+          <button class="btn btn-secondary" onclick="closeModal()">Back to Exam</button>
+          <button class="btn btn-primary" onclick="closeModal();finishCBT()">Confirm Submit</button>
+        </div>
+      `, "440px");
+    });
+
+    async function finishCBT() {
+      clearInterval(cbtTimerId);
+      let correct = 0, wrong = 0;
+      const secStats = CBT_SECTIONS.map((name) => ({ name, correct: 0, total: 5 }));
+
+      cbt.questions.forEach((q, i) => {
+        const chosen = cbt.answers[i];
+        if (chosen !== undefined) {
+          if (chosen === q.ans) { correct++; secStats[q.sec].correct++; }
+          else wrong++;
+        }
+      });
+
+      const attempted = correct + wrong;
+      const score = Number((correct * cbt.exam.pos - wrong * cbt.exam.neg).toFixed(2));
+      const maxScore = cbt.questions.length * cbt.exam.pos;
+      const accuracy = attempted ? Math.round((correct / attempted) * 100) : 0;
+
+      if (!appState.profile.attempts) appState.profile.attempts = [];
+      appState.profile.attempts.unshift({
+        examId: cbt.exam.id,
+        examName: cbt.exam.name,
+        score,
+        maxScore,
+        correct,
+        wrong,
+        accuracy,
+        date: new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
+      });
+      await syncProfileToStore();
+
+      document.getElementById("cbtFooter").style.display = "none";
+      document.getElementById("cbtBody").style.gridTemplateColumns = "1fr";
+      document.getElementById("cbtPalette").style.display = "none";
+
+      renderCBTResultScreen({ score, maxScore, correct, wrong, attempted, accuracy, secStats });
+      showToast("Exam submitted! Scorecard generated.", "success");
+    }
+
+    function renderCBTResultScreen(res, showSolutions = false) {
+      const keys = ["A", "B", "C", "D"];
+      document.getElementById("cbtQArea").innerHTML = `
+        <div style="max-width:740px;margin:8px auto 32px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+            <div>
+              <span class="pill pill-success" style="margin-bottom:6px;">Official Submission Receipt</span>
+              <h2 style="font-size:22px;">${cbt.exam.name} Scorecard</h2>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-secondary btn-sm" id="toggleSolBtn">${showSolutions ? "Hide Solutions" : "Review Solutions"}</button>
+              <button class="btn btn-primary btn-sm" onclick="closeCBT()">Return to App</button>
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-bottom:18px;">
+            <div class="card" style="text-align:center;">
+              <div style="font-size:12px;color:var(--text-2);font-weight:600;">FINAL SCORE</div>
+              <div class="tabular" style="font-size:28px;font-weight:800;color:var(--accent);margin-top:4px;">${res.score} / ${res.maxScore}</div>
+            </div>
+            <div class="card" style="text-align:center;">
+              <div style="font-size:12px;color:var(--text-2);font-weight:600;">ACCURACY</div>
+              <div class="tabular" style="font-size:28px;font-weight:800;color:var(--success);margin-top:4px;">${res.accuracy}%</div>
+            </div>
+            <div class="card" style="text-align:center;">
+              <div style="font-size:12px;color:var(--text-2);font-weight:600;">CORRECT / WRONG</div>
+              <div class="tabular" style="font-size:28px;font-weight:800;margin-top:4px;"><span style="color:var(--success);">${res.correct}</span> / <span style="color:var(--danger);">${res.wrong}</span></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:20px;">
+            <h3 style="font-size:15px;margin-bottom:14px;">Section-wise Breakdown</h3>
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              ${res.secStats.map((s) => `
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+                    <strong>${s.name}</strong>
+                    <span class="tabular">${s.correct} / ${s.total} correct</span>
+                  </div>
+                  <div class="progress-track"><div class="progress-fill" style="width:${(s.correct / s.total) * 100}%;background:var(--success);"></div></div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          ${showSolutions ? `
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              ${cbt.questions.map((q, i) => {
+                const chosen = cbt.answers[i];
+                const isOk = chosen === q.ans;
+                return `
+                  <div class="card" style="padding:16px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                      <strong class="tabular">Q${i + 1}.</strong>
+                      <span class="pill ${chosen === undefined ? "pill-neutral" : isOk ? "pill-success" : "pill-danger"}">
+                        ${chosen === undefined ? "Unanswered" : isOk ? "Correct" : "Incorrect"}
+                      </span>
+                    </div>
+                    <div style="font-size:14px;font-weight:500;margin-bottom:8px;">${q.en}</div>
+                    <div style="font-size:13px;color:var(--text-2);">
+                      Correct Answer: <strong style="color:var(--success);">${keys[q.ans]}) ${q.optsEn[q.ans]}</strong>
+                      ${chosen !== undefined && !isOk ? ` · Your Answer: <strong style="color:var(--danger);">${keys[chosen]}) ${q.optsEn[chosen]}</strong>` : ""}
+                    </div>
+                    <div style="font-size:12.5px;color:var(--text-2);margin-top:6px;padding:8px 10px;border-radius:8px;background:var(--subtle);">${q.exp}</div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          ` : ""}
+        </div>
+      `;
+      document.getElementById("toggleSolBtn").onclick = () => renderCBTResultScreen(res, !showSolutions);
+    }
+
+    function closeCBT() {
+      document.getElementById("cbtOverlay").classList.remove("open");
+      document.body.style.overflow = "";
+      cbt = null;
+      renderApp();
+    }
+
+    /* ==========================================================================
+       8. VIEW 3: POST EXPLORER (25 SSC POSTS + INSPECTOR MODAL)
+       ========================================================================== */
+    function viewPostExplorer() {
+      const q = appState.postSearch.toLowerCase();
+      const filtered = POSTS.filter((pt) => {
+        if (appState.postExamFilter !== "ALL" && pt.examId !== appState.postExamFilter) return false;
+        if (appState.postLevelFilter === "7" && pt.level !== 7) return false;
+        if (appState.postLevelFilter === "6" && pt.level !== 6) return false;
+        if (appState.postLevelFilter === "45" && ![4, 5].includes(pt.level)) return false;
+        if (appState.postLevelFilter === "13" && ![1, 2, 3].includes(pt.level)) return false;
+        if (appState.postOnlyEligible && !isEligibleFor(pt.minEdu, pt.minAge, pt.maxAge).ok) return false;
+        if (q && !(pt.name.toLowerCase().includes(q) || pt.dept.toLowerCase().includes(q) || pt.examId.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      const examChips = ["ALL", "CGL", "CHSL", "CPO", "MTS", "STENO", "GD", "JE"];
+
+      return `
+        <div style="margin-bottom:18px;">
+          <h1 style="font-size:24px;">SSC Post Explorer</h1>
+          <p style="font-size:13.5px;color:var(--text-2);margin-top:3px;">Compare salary, workload, ministries, and career growth across 25 central government posts.</p>
+        </div>
+
+        <div class="card" style="padding:16px;margin-bottom:18px;display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <input class="input" style="flex:1;min-width:210px;height:40px;" placeholder="Search post, ministry, or department..." value="${appState.postSearch}" oninput="appState.postSearch=this.value;renderPostGridOnly()" />
+            <select class="select" style="width:auto;min-width:160px;height:40px;" onchange="appState.postLevelFilter=this.value;renderApp()">
+              <option value="ALL" ${appState.postLevelFilter === "ALL" ? "selected" : ""}>All Pay Levels</option>
+              <option value="7" ${appState.postLevelFilter === "7" ? "selected" : ""}>Level 7 (₹75k+)</option>
+              <option value="6" ${appState.postLevelFilter === "6" ? "selected" : ""}>Level 6 (₹62k+)</option>
+              <option value="45" ${appState.postLevelFilter === "45" ? "selected" : ""}>Level 4–5 (₹45k+)</option>
+              <option value="13" ${appState.postLevelFilter === "13" ? "selected" : ""}>Level 1–3 (₹32k+)</option>
+            </select>
+            <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;">
+              <button type="button" class="switch ${appState.postOnlyEligible ? "on" : ""}" onclick="appState.postOnlyEligible=!appState.postOnlyEligible;renderApp()"></button>
+              Eligible for Me
+            </label>
+          </div>
+          <div class="chip-row">
+            ${examChips.map((c) => `<button class="chip ${appState.postExamFilter === c ? "active" : ""}" onclick="appState.postExamFilter='${c}';renderApp()">${c === "ALL" ? "All Exams" : "SSC " + c}</button>`).join("")}
+          </div>
+        </div>
+
+        <div class="grid-3" id="postGrid">${renderPostCards(filtered)}</div>
+      `;
+    }
+
+    function renderPostGridOnly() {
+      const q = appState.postSearch.toLowerCase();
+      const filtered = POSTS.filter((pt) => {
+        if (appState.postExamFilter !== "ALL" && pt.examId !== appState.postExamFilter) return false;
+        if (appState.postOnlyEligible && !isEligibleFor(pt.minEdu, pt.minAge, pt.maxAge).ok) return false;
+        if (q && !(pt.name.toLowerCase().includes(q) || pt.dept.toLowerCase().includes(q) || pt.examId.toLowerCase().includes(q))) return false;
+        return true;
+      });
+      const grid = document.getElementById("postGrid");
+      if (grid) grid.innerHTML = renderPostCards(filtered);
+    }
+
+    function renderPostCards(list) {
+      if (!list.length) return `<div class="card" style="grid-column:1/-1;text-align:center;padding:36px;color:var(--text-2);">No SSC posts match your filters.</div>`;
+      const applied = appState.profile?.appliedExams || {};
+      return list.map((pt) => {
+        const elig = isEligibleFor(pt.minEdu, pt.minAge, pt.maxAge);
+        const isApp = !!applied[pt.examId];
+        const wlClass = pt.wlScore === 1 ? "on-low" : pt.wlScore === 2 ? "on-mod" : "on-high";
+        return `
+          <div class="card card-hover" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px;">
+                <span class="pill pill-accent">SSC ${pt.examId}</span>
+                <span class="pill ${elig.ok ? "pill-success" : "pill-neutral"}">${elig.ok ? "Eligible ✓" : elig.reason}</span>
+              </div>
+              <h3 style="font-size:15.5px;line-height:1.3;">${pt.name}</h3>
+              <div style="font-size:12.5px;color:var(--text-2);margin-top:3px;">${pt.dept}</div>
+
+              <div style="margin-top:14px;padding:12px;border-radius:12px;background:var(--subtle);display:flex;flex-direction:column;gap:7px;font-size:12.5px;">
+                <div style="display:flex;justify-content:space-between;">
+                  <span style="color:var(--text-2);">In-Hand (X-City)</span>
+                  <strong class="tabular">${pt.inHandX}</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span style="color:var(--text-2);">Workload (${pt.workload})</span>
+                  <span class="wl-meter">
+                    <span class="wl-bar ${pt.wlScore >= 1 ? wlClass : ""}"></span>
+                    <span class="wl-bar ${pt.wlScore >= 2 ? wlClass : ""}"></span>
+                    <span class="wl-bar ${pt.wlScore >= 3 ? wlClass : ""}"></span>
+                  </span>
+                </div>
+                <div style="display:flex;justify-content:space-between;">
+                  <span style="color:var(--text-2);">Pay Level · Role</span>
+                  <strong>Level ${pt.level} · ${pt.workType}</strong>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="openPostDetail('${pt.id}')">Details</button>
+              ${isApp
+                ? `<button class="btn btn-primary btn-sm" style="flex:1;" onclick="openCBTLoginModal('${pt.examId}')">Start Exam</button>`
+                : `<button class="btn btn-primary btn-sm" style="flex:1;" onclick="applyExamOneClick('${pt.examId}', this)">Apply</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openPostDetail(postId) {
+      const pt = POSTS.find((p) => p.id === postId);
+      if (!pt) return;
+      const elig = isEligibleFor(pt.minEdu, pt.minAge, pt.maxAge);
+      const isApp = !!appState.profile?.appliedExams?.[pt.examId];
+
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px;">
+          <div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <span class="pill pill-accent">SSC ${pt.examId}</span>
+              <span class="pill pill-neutral">${pt.group}</span>
+              <span class="pill ${elig.ok ? "pill-success" : "pill-warning"}">${elig.ok ? "You are Eligible ✓" : elig.reason}</span>
+            </div>
+            <h2 style="font-size:20px;">${pt.name}</h2>
+            <div style="font-size:13.5px;color:var(--text-2);margin-top:2px;">${pt.dept}</div>
+          </div>
+          <button class="icon-btn" onclick="closeModal()">✕</button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:20px;">
+          <!-- Salary Matrix -->
+          <div style="padding:16px;border-radius:14px;background:var(--subtle);border:1px solid var(--border);">
+            <div style="font-weight:700;font-size:13.5px;margin-bottom:10px;">7th CPC Salary & Perks (Level ${pt.level} · Basic ₹${pt.basic.toLocaleString("en-IN")})</div>
+            <div class="grid-3" style="gap:8px;margin-bottom:10px;">
+              <div style="background:var(--surface);padding:10px;border-radius:10px;"><div style="font-size:11px;color:var(--text-2);">X-City (Metro)</div><strong class="tabular" style="font-size:13px;">${pt.inHandX}</strong></div>
+              <div style="background:var(--surface);padding:10px;border-radius:10px;"><div style="font-size:11px;color:var(--text-2);">Y-City</div><strong class="tabular" style="font-size:13px;">${pt.inHandY}</strong></div>
+              <div style="background:var(--surface);padding:10px;border-radius:10px;"><div style="font-size:11px;color:var(--text-2);">Z-City</div><strong class="tabular" style="font-size:13px;">${pt.inHandZ}</strong></div>
+            </div>
+            <div style="font-size:12.5px;color:var(--text-2);"><strong>Perks:</strong> ${pt.perks}</div>
+          </div>
+
+          <!-- Workload & Posting -->
+          <div style="padding:16px;border-radius:14px;border:1px solid var(--border);font-size:13px;display:flex;flex-direction:column;gap:6px;">
+            <div style="font-weight:700;font-size:13.5px;margin-bottom:2px;">Workload & Lifestyle</div>
+            <div><span style="color:var(--text-2);">Workload:</span> <strong>${pt.workload}</strong> · <span style="color:var(--text-2);">Work-Life Balance:</span> <strong>${pt.wlb}</strong> · <span style="color:var(--text-2);">Nature:</span> <strong>${pt.workType}</strong></div>
+            <div><span style="color:var(--text-2);">Posting:</span> ${pt.posting}</div>
+            <div><span style="color:var(--text-2);">Transfers:</span> ${pt.transfer}</div>
+          </div>
+
+          <!-- Responsibilities -->
+          <div style="padding:16px;border-radius:14px;border:1px solid var(--border);font-size:13px;">
+            <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;">Key Responsibilities</div>
+            <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;color:var(--text-2);">
+              ${pt.duties.map((d) => `<li>${d}</li>`).join("")}
+            </ul>
+          </div>
+
+          <!-- Career Ladder & Selection -->
+          <div class="grid-2" style="gap:12px;">
+            <div style="padding:16px;border-radius:14px;border:1px solid var(--border);">
+              <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;">Promotion Ladder</div>
+              <div class="ladder">
+                ${pt.ladder.map((st) => `<div class="ladder-step">${st}</div>`).join("")}
+              </div>
+            </div>
+            <div style="padding:16px;border-radius:14px;border:1px solid var(--border);font-size:13px;display:flex;flex-direction:column;gap:8px;">
+              <div style="font-weight:700;font-size:13.5px;">Exam & Eligibility</div>
+              <div><span style="color:var(--text-2);">Stages:</span> <strong>${pt.stages}</strong></div>
+              <div><span style="color:var(--text-2);">Education:</span> <strong>${pt.minEdu}</strong></div>
+              <div><span style="color:var(--text-2);">Age Limit (UR):</span> <strong class="tabular">${pt.minAge} – ${pt.maxAge} yrs</strong> (+3 OBC / +5 SC-ST)</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:12px;border-top:1px solid var(--border);">
+          <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+          ${isApp
+            ? `<button class="btn btn-primary" onclick="closeModal();openCBTLoginModal('${pt.examId}')">Already Applied · Start SSC ${pt.examId}</button>`
+            : `<button class="btn btn-primary" onclick="closeModal();applyExamOneClick('${pt.examId}')">Apply for SSC ${pt.examId} in 1 Click</button>`
+          }
+        </div>
+      `, "680px");
+    }
+
+    /* ==========================================================================
+       9. PROFILE & SIGN OUT MODAL
+       ========================================================================== */
+    function openProfileModal() {
+      const p = appState.profile;
+      const edus = ["10th Pass", "12th Pass", "Graduation / Pursuing", "Post Graduation"];
+      const targets = ["SSC CGL", "SSC CHSL", "SSC MTS", "SSC CPO", "SSC GD Constable", "SSC Stenographer", "SSC Selection Post", "SSC JE"];
+
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+          <div>
+            <h2 style="font-size:19px;">Your Profile</h2>
+            <div style="font-size:12.5px;color:var(--text-2);">${appState.user.email}</div>
+          </div>
+          <button class="icon-btn" onclick="closeModal()">✕</button>
+        </div>
+
+        <form onsubmit="event.preventDefault();saveProfileEdits()" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="grid-2" style="gap:10px;">
+            <div class="field">
+              <label class="field-label">Name</label>
+              <input class="input" id="edName" value="${p.name}" required />
+            </div>
+            <div class="field">
+              <label class="field-label">Age</label>
+              <input class="input tabular" id="edAge" type="number" min="16" max="45" value="${p.age}" required />
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">Education</label>
+            <select class="select" id="edEdu">
+              ${edus.map((e) => `<option value="${e}" ${p.education === e ? "selected" : ""}>${e}</option>`).join("")}
+            </select>
+          </div>
+          <div class="grid-2" style="gap:10px;">
+            <div class="field">
+              <label class="field-label">Target Exam</label>
+              <select class="select" id="edExam">
+                ${targets.map((t) => `<option value="${t}" ${p.targetExam === t ? "selected" : ""}>${t}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label">Date Type</label>
+              <select class="select" id="edDateType">
+                <option value="Exam Date" ${p.dateType === "Exam Date" ? "selected" : ""}>Exam Date</option>
+                <option value="Prep Target" ${p.dateType === "Prep Target" ? "selected" : ""}>Prep Target</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">Target Date</label>
+            <input class="input tabular" id="edDate" type="date" value="${p.targetDate}" required />
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--border);margin-top:4px;">
+            <button type="button" class="btn btn-ghost btn-sm" style="color:var(--danger);" onclick="handleLogout()">Sign Out</button>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal()">Cancel</button>
+              <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+            </div>
+          </div>
+        </form>
+      `, "480px");
+    }
+
+    async function saveProfileEdits() {
+      appState.profile.name = document.getElementById("edName").value.trim();
+      appState.profile.age = Number(document.getElementById("edAge").value);
+      appState.profile.education = document.getElementById("edEdu").value;
+      appState.profile.targetExam = document.getElementById("edExam").value;
+      appState.profile.dateType = document.getElementById("edDateType").value;
+      appState.profile.targetDate = document.getElementById("edDate").value;
+      await syncProfileToStore();
+      closeModal();
+      showToast("Profile updated.", "success");
+      renderApp();
+    }
+
+    /* ==========================================================================
+       10. BOOTSTRAP
+       ========================================================================== */
+    applyTheme();
+    try {
+      const saved = JSON.parse(localStorage.getItem(LS_SESSION) || "null");
+      if (saved?.user) {
+        appState.user = saved.user;
+        appState.profile = saved.profile || null;
+      }
+    } catch (_) {}
+    renderApp();
+  </script>
+</body>
+</html>
